@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản Trị Hệ Thống Đề Thi</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .login-box { max-width: 420px; margin: 60px auto; background: var(--card); padding: 30px; border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 10px 25px rgba(15,23,42,0.06); }
+    .header { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 18px 24px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn { padding: 10px 18px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-weight: 600; cursor: pointer; font-size: 14px; color: var(--muted); }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card { background: var(--card); border-radius: 14px; border: 1px solid var(--border); padding: 22px; margin-bottom: 20px; }
+    h1, h2, h3 { margin-top: 0; color: #1e293b; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; background: #fff;
+    }
+    .btn { padding: 10px 16px; border: none; border-radius: 8px; background: var(--primary); color: #fff; font-weight: 600; cursor: pointer; font-size: 14px; }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+    .btn-danger { background: var(--danger); }
+    .btn-success { background: var(--success); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 860px) { .grid-3 { grid-template-columns: 1fr; } }
+    .config-card { border: 1.5px solid var(--border); border-radius: 12px; padding: 18px; background: #f8fafc; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #eef2ff; color: var(--primary); }
+    .flex-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 10px; font-size: 14px; z-index: 999; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.5); display: flex; justify-content: center; align-items: center; padding: 20px; z-index: 900; }
+    .modal { background: #fff; max-width: 720px; width: 100%; max-height: 85vh; overflow-y: auto; border-radius: 14px; padding: 24px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- MÀN HÌNH ĐĂNG NHẬP ADMIN -->
+  <div id="login-screen" class="login-box">
+    <h2 style="margin-bottom:6px;">Đăng nhập Quản Trị (Admin)</h2>
+    <p style="font-size:13px; color:var(--muted); margin-top:0; margin-bottom:20px;">Dùng tài khoản email & mật khẩu đã tạo trong Supabase Authentication.</p>
+    <div class="form-group">
+      <label>Email Admin</label>
+      <input type="email" id="adminEmail" placeholder="email@cuaban.com" />
+    </div>
+    <div class="form-group">
+      <label>Mật khẩu</label>
+      <input type="password" id="adminPassword" placeholder="Nhập mật khẩu" onkeydown="if(event.key==='Enter') loginAdmin()" />
+    </div>
+    <button class="btn" style="width:100%;" onclick="loginAdmin()">Đăng nhập</button>
+    <div id="login-error" style="color:var(--danger); font-size:13px; margin-top:12px;"></div>
+  </div>
+
+  <!-- MÀN HÌNH QUẢN TRỊ CHÍNH -->
+  <div id="dashboard-screen" class="wrap hidden">
+    <div class="header">
+      <div>
+        <h2 style="margin:0;">Quản Trị Thư Viện Đề Thi & Kết Quả</h2>
+        <div style="font-size:13px; color:var(--muted);" id="admin-email-label"></div>
+      </div>
+      <div class="flex-row">
+        <a href="index.html" target="_blank" class="btn btn-secondary btn-sm" style="text-decoration:none;">Mở trang Thí sinh ↗</a>
+        <button class="btn btn-danger btn-sm" onclick="logoutAdmin()">Đăng xuất</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('configs', this)">1. Gán đề cho 3 Cấp bậc</button>
+      <button class="tab-btn" onclick="switchTab('library', this)">2. Thư viện File Excel & Ảnh</button>
+      <button class="tab-btn" onclick="switchTab('results', this)">3. Kết quả & Chấm tự luận</button>
+    </div>
+
+    <!-- TAB 1: CẤU HÌNH 3 CẤP BẬC -->
+    <div id="tab-configs" class="card">
+      <h3>Thiết lập đề thi đang áp dụng cho từng cấp</h3>
+      <p style="font-size:13px; color:var(--muted); margin-top:-8px; margin-bottom:18px;">
+        Mỗi khi bạn thay đổi và bấm <strong>Lưu cấu hình</strong>, trang làm bài của thí sinh sẽ tự động cập nhật ngay lập tức.
+      </p>
+      <div class="grid-3" id="configs-grid"></div>
+    </div>
+
+    <!-- TAB 2: THƯ VIỆN EXCEL & ẢNH -->
+    <div id="tab-library" class="hidden">
+      <div class="card">
+        <h3>Thư viện File Excel Đề Thi (mỗi chủ đề = 1 file .xlsx)</h3>
+        <div class="flex-row" style="margin-bottom:16px; background:#f8fafc; padding:14px; border-radius:10px; border:1px dashed #94a3b8;">
+          <input type="file" id="excelUploadInput" accept=".xlsx,.xls" />
+          <button class="btn btn-sm" onclick="uploadExcelFile()">Tải file Excel lên thư viện</button>
+        </div>
+        <table>
+          <thead><tr><th>Tên file trên thư viện</th><th>Cập nhật lúc</th><th style="width:160px;">Thao tác</th></tr></thead>
+          <tbody id="excel-list-body"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Thư viện Hình Ảnh Câu Hỏi (dùng cho cột Hinh_Anh trong Excel)</h3>
+        <div class="flex-row" style="margin-bottom:16px; background:#f8fafc; padding:14px; border-radius:10px; border:1px dashed #94a3b8;">
+          <input type="file" id="imageUploadInput" accept="image/*" multiple />
+          <button class="btn btn-sm" onclick="uploadImageFiles()">Tải ảnh lên thư viện</button>
+        </div>
+        <p style="font-size:13px; color:var(--muted); margin-top:0;">Sau khi tải ảnh lên, chỉ cần copy <strong>Tên file ảnh</strong> dán vào cột <code>Hinh_Anh</code> trong file Excel.</p>
+        <table>
+          <thead><tr><th>Xem trước</th><th>Tên file ảnh (dán vào cột Hinh_Anh)</th><th style="width:160px;">Thao tác</th></tr></thead>
+          <tbody id="image-list-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: KẾT QUẢ THI -->
+    <div id="tab-results" class="card hidden">
+      <div class="flex-row" style="justify-content:space-between; margin-bottom:16px;">
+        <div class="flex-row">
+          <h3 style="margin:0;">Danh sách kết quả thí sinh</h3>
+          <select id="filterLevel" onchange="renderResultsTable()" style="width:auto;">
+            <option value="">Tất cả các cấp</option>
+            <option value="Phỏng vấn">Phỏng vấn</option>
+            <option value="Nhân viên">Nhân viên</option>
+            <option value="Lead">Lead</option>
+          </select>
+        </div>
+        <div class="flex-row">
+          <button class="btn btn-secondary btn-sm" onclick="loadResults()">Làm mới</button>
+          <button class="btn btn-success btn-sm" onclick="exportResultsCSV()">Xuất file Excel (CSV)</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Thời gian</th>
+              <th>Họ và tên</th>
+              <th>Bộ phận</th>
+              <th>Cấp độ</th>
+              <th>Điểm TN</th>
+              <th>Tự luận</th>
+              <th>Thời gian làm</th>
+              <th>Chi tiết</th>
+            </tr>
+          </thead>
+          <tbody id="results-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XEM CHI TIẾT BÀI LÀM -->
+  <div id="detail-modal" class="modal-bg hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <div class="flex-row" style="justify-content:space-between; margin-bottom:12px;">
+        <h3 style="margin:0;" id="modal-title">Chi tiết bài làm</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal()">Đóng</button>
+      </div>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const SUPABASE_URL = "https://luiegtzdwsfwhnmloghg.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_VKwM2gIBgpf3gF5ji-oOeA_RP_IurkN";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let excelFiles = [];
+    let imageFiles = [];
+    let configsData = [];
+    let resultsData = [];
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 3000);
+    }
+
+    function sanitizeFilename(name) {
+      return name
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d").replace(/Đ/g, "D")
+        .replace(/[^a-zA-Z0-9._-]/g, "_");
+    }
+
+    // ====== XÁC THỰC ADMIN ======
+    async function checkSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) {
+        showDashboard(session.user.email);
+      } else {
+        document.getElementById("login-screen").classList.remove("hidden");
+        document.getElementById("dashboard-screen").classList.add("hidden");
+      }
+    }
+
+    async function loginAdmin() {
+      const email = document.getElementById("adminEmail").value.trim();
+      const password = document.getElementById("adminPassword").value;
+      const errEl = document.getElementById("login-error");
+      errEl.textContent = "";
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        errEl.textContent = "Đăng nhập thất bại: " + error.message;
+        return;
+      }
+      showDashboard(data.user.email);
+    }
+
+    async function logoutAdmin() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    async function showDashboard(email) {
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("dashboard-screen").classList.remove("hidden");
+      document.getElementById("admin-email-label").textContent = "Đang đăng nhập: " + email;
+      await loadLibrary();
+      await loadConfigs();
+      await loadResults();
+    }
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      ["configs", "library", "results"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
+      });
+    }
+
+    // ====== QUẢN LÝ THƯ VIỆN EXCEL & ẢNH ======
+    async function loadLibrary() {
+      const { data: exList } = await sb.storage.from("exam-library").list("", { sortBy: { column: "created_at", order: "desc" } });
+      excelFiles = (exList || []).filter(f => f.name && !f.name.startsWith("."));
+      renderExcelTable();
+
+      const { data: imgList } = await sb.storage.from("exam-images").list("", { sortBy: { column: "created_at", order: "desc" } });
+      imageFiles = (imgList || []).filter(f => f.name && !f.name.startsWith("."));
+      renderImageTable();
+    }
+
+    function renderExcelTable() {
+      const tbody = document.getElementById("excel-list-body");
+      if (excelFiles.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" style="color:var(--muted); text-align:center;">Chưa có file Excel nào. Hãy tải file đề thi mẫu lên!</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = excelFiles.map(f => {
+        const url = `${SUPABASE_URL}/storage/v1/object/public/exam-library/${encodeURIComponent(f.name)}`;
+        const dt = f.updated_at ? new Date(f.updated_at).toLocaleString("vi-VN") : "";
+        return `<tr>
+          <td><strong>${f.name}</strong></td>
+          <td>${dt}</td>
+          <td>
+            <a href="${url}" class="btn btn-secondary btn-sm" style="text-decoration:none;">Tải về</a>
+            <button class="btn btn-danger btn-sm" onclick="deleteFile('exam-library','${f.name}')">Xóa</button>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderImageTable() {
+      const tbody = document.getElementById("image-list-body");
+      if (imageFiles.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" style="color:var(--muted); text-align:center;">Chưa có ảnh câu hỏi nào.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = imageFiles.map(f => {
+        const url = `${SUPABASE_URL}/storage/v1/object/public/exam-images/${encodeURIComponent(f.name)}`;
+        return `<tr>
+          <td><img src="${url}" style="height:44px; border-radius:6px; border:1px solid var(--border);" /></td>
+          <td><code>${f.name}</code></td>
+          <td>
+            <button class="btn btn-secondary btn-sm" onclick="navigator.clipboard.writeText('${f.name}'); showToast('Đã copy tên ảnh!')">Copy tên</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteFile('exam-images','${f.name}')">Xóa</button>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    async function uploadExcelFile() {
+      const input = document.getElementById("excelUploadInput");
+      const file = input.files[0];
+      if (!file) return alert("Vui lòng chọn file Excel (.xlsx) trước!");
+      const safeName = sanitizeFilename(file.name);
+      const { error } = await sb.storage.from("exam-library").upload(safeName, file, { upsert: true });
+      if (error) return alert("Lỗi tải lên: " + error.message);
+      input.value = "";
+      showToast("✅ Đã tải file đề thi: " + safeName);
+      await loadLibrary();
+      renderConfigsGrid();
+    }
+
+    async function uploadImageFiles() {
+      const input = document.getElementById("imageUploadInput");
+      if (!input.files.length) return alert("Vui lòng chọn ảnh trước!");
+      for (const file of input.files) {
+        const safeName = sanitizeFilename(file.name);
+        await sb.storage.from("exam-images").upload(safeName, file, { upsert: true });
+      }
+      input.value = "";
+      showToast("✅ Đã tải ảnh lên thư viện!");
+      await loadLibrary();
+    }
+
+    async function deleteFile(bucket, fileName) {
+      if (!confirm(`Xóa file "${fileName}"?`)) return;
+      const { error } = await sb.storage.from(bucket).remove([fileName]);
+      if (error) return alert("Lỗi xóa file: " + error.message);
+      showToast("Đã xóa " + fileName);
+      await loadLibrary();
+      renderConfigsGrid();
+    }
+
+    // ====== CẤU HÌNH 3 CẤP BẬC ======
+    async function loadConfigs() {
+      const { data, error } = await sb.from("exam_configs").select("*");
+      if (error) return alert("Lỗi tải cấu hình: " + error.message);
+      const order = { phong_van: 1, nhan_vien: 2, lead: 3 };
+      configsData = (data || []).sort((a, b) => (order[a.level_key] || 9) - (order[b.level_key] || 9));
+      renderConfigsGrid();
+    }
+
+    function renderConfigsGrid() {
+      const grid = document.getElementById("configs-grid");
+      grid.innerHTML = configsData.map(cfg => {
+        const optionsHtml = `<option value="">-- Chưa chọn file đề --</option>` +
+          excelFiles.map(f => `<option value="${f.name}" ${cfg.excel_file === f.name ? "selected" : ""}>${f.name}</option>`).join("");
+        return `
+          <div class="config-card">
+            <h3 style="margin-bottom:14px; color:var(--primary);">${cfg.level_name}</h3>
+            <div class="form-group">
+              <label>File Excel đề thi áp dụng</label>
+              <select id="file_${cfg.level_key}">${optionsHtml}</select>
+            </div>
+            <div class="form-group">
+              <label>Số câu rút ngẫu nhiên (0 = lấy hết)</label>
+              <input type="number" min="0" id="num_${cfg.level_key}" value="${cfg.num_questions || 0}" />
+            </div>
+            <div class="form-group">
+              <label>Thời gian làm bài (phút)</label>
+              <input type="number" min="1" id="dur_${cfg.level_key}" value="${cfg.duration_minutes || 15}" />
+            </div>
+            <div class="form-group">
+              <label>Mã PIN vào thi (để trống = không cần PIN)</label>
+              <input type="text" id="pin_${cfg.level_key}" value="${cfg.access_pin || ""}" placeholder="Ví dụ: 2026" />
+            </div>
+            <div class="form-group">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                <input type="checkbox" id="active_${cfg.level_key}" ${cfg.is_active ? "checked" : ""} />
+                Đang mở cho thí sinh vào thi
+              </label>
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:6px;">
+                <input type="checkbox" id="exp_${cfg.level_key}" ${cfg.show_explanation !== false ? "checked" : ""} />
+                Hiện đáp án & giải thích sau khi nộp
+              </label>
+            </div>
+            <button class="btn" style="width:100%;" onclick="saveConfig('${cfg.level_key}')">Lưu cấu hình ${cfg.level_name}</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function saveConfig(levelKey) {
+      const payload = {
+        excel_file: document.getElementById("file_" + levelKey).value,
+        num_questions: parseInt(document.getElementById("num_" + levelKey).value || "0", 10),
+        duration_minutes: parseInt(document.getElementById("dur_" + levelKey).value || "15", 10),
+        access_pin: document.getElementById("pin_" + levelKey).value.trim(),
+        is_active: document.getElementById("active_" + levelKey).checked,
+        show_explanation: document.getElementById("exp_" + levelKey).checked,
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await sb.from("exam_configs").update(payload).eq("level_key", levelKey);
+      if (error) return alert("Lỗi lưu cấu hình: " + error.message);
+      showToast("✅ Đã lưu cấu hình thành công!");
+      await loadConfigs();
+    }
+
+    // ====== KẾT QUẢ & CHI TIẾT ======
+    async function loadResults() {
+      const { data, error } = await sb.from("quiz_results").select("*").order("created_at", { ascending: false }).limit(500);
+      if (error) return alert("Lỗi tải kết quả: " + error.message);
+      resultsData = data || [];
+      renderResultsTable();
+    }
+
+    function renderResultsTable() {
+      const filter = document.getElementById("filterLevel").value;
+      const rows = filter ? resultsData.filter(r => (r.exam_level || r.quiz_set) === filter) : resultsData;
+      const tbody = document.getElementById("results-body");
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted);">Chưa có bài nộp nào.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(r => {
+        const dt = new Date(r.created_at).toLocaleString("vi-VN");
+        const lvl = r.exam_level || r.quiz_set || "-";
+        const mins = r.time_spent_seconds ? `${Math.floor(r.time_spent_seconds/60)}p ${r.time_spent_seconds%60}s` : "-";
+        return `<tr>
+          <td>${dt}</td>
+          <td><strong>${r.full_name}</strong></td>
+          <td>${r.department || "-"}</td>
+          <td><span class="badge">${lvl}</span></td>
+          <td><strong>${r.score} / ${r.total}</strong></td>
+          <td>${r.essay_count || 0} câu</td>
+          <td>${mins}</td>
+          <td><button class="btn btn-secondary btn-sm" onclick="viewDetail(${r.id})">Xem bài</button></td>
+        </tr>`;
+      }).join("");
+    }
+
+    function viewDetail(id) {
+      const r = resultsData.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById("modal-title").textContent = `${r.full_name} — ${r.exam_level || r.quiz_set || ""} (${r.score}/${r.total})`;
+      const details = Array.isArray(r.answers_detail) ? r.answers_detail : [];
+      document.getElementById("modal-content").innerHTML = details.map((d, i) => {
+        if (d.type === "ESSAY") {
+          return `<div style="border:1px solid var(--border); border-left:4px solid #0284c7; padding:12px; border-radius:8px; margin-bottom:10px;">
+            <div><strong>Câu ${i + 1} (Tự luận):</strong> ${d.question}</div>
+            <div style="margin-top:6px; white-space:pre-line;"><strong>Trả lời:</strong> ${d.essayText || "(Bỏ trống)"}</div>
+            ${d.fileUrl ? `<div style="margin-top:6px;"><strong>File đính kèm:</strong> <a href="${d.fileUrl}" target="_blank">${d.fileName || "Tải file bài làm"}</a></div>` : ""}
+          </div>`;
+        }
+        return `<div style="border:1px solid var(--border); border-left:4px solid ${d.isCorrect ? "#16a34a" : "#dc2626"}; padding:12px; border-radius:8px; margin-bottom:10px;">
+          <div><strong>Câu ${i + 1}:</strong> ${d.question}</div>
+          <div style="margin-top:4px; font-size:13px;">Chọn: <strong>${d.chosen}</strong> ${d.isCorrect ? "✅" : `❌ (Đúng: ${d.correctAnswer})`}</div>
+        </div>`;
+      }).join("");
+      document.getElementById("detail-modal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("detail-modal").classList.add("hidden");
+    }
+
+    function exportResultsCSV() {
+      const filter = document.getElementById("filterLevel").value;
+      const rows = filter ? resultsData.filter(r => (r.exam_level || r.quiz_set) === filter) : resultsData;
+      const headers = ["Thoi_Gian", "Ho_Ten", "Bo_Phan", "Cap_Do", "File_De", "Diem_TN", "Tong_TN", "So_Cau_Tu_Luan", "Thoi_Gian_Giay"];
+      const csvLines = [headers.join(",")];
+      rows.forEach(r => {
+        const vals = [
+          new Date(r.created_at).toLocaleString("vi-VN"),
+          r.full_name,
+          r.department || "",
+          r.exam_level || r.quiz_set || "",
+          r.exam_file || "",
+          r.score,
+          r.total,
+          r.essay_count || 0,
+          r.time_spent_seconds || 0
+        ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+        csvLines.push(vals.join(","));
+      });
+      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `KetQua_Thi_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>

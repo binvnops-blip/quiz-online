@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bài Kiểm Tra Trắc Nghiệm</title>
+  <title>Cổng Kiểm Tra Đánh Giá Năng Lực</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --primary: #4f46e5;
       --primary-hover: #4338ca;
-      --bg: #f8fafc;
+      --bg: #f1f5f9;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
@@ -21,160 +23,359 @@
       --danger-border: #fecaca;
       --warn-bg: #fffbeb;
       --warn-border: #fde68a;
+      --info-bg: #eff6ff;
+      --info-border: #bfdbfe;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 20px; }
-    .container { width: 100%; max-width: 720px; background: var(--card); border-radius: 16px; box-shadow: 0 10px 25px rgba(15,23,42,0.06); padding: 28px; border: 1px solid var(--border); }
-    h1 { margin: 0 0 8px; font-size: 24px; }
-    p.subtitle { margin: 0 0 24px; color: var(--muted); font-size: 14px; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 20px 14px; min-height: 100vh; }
+    .container { width: 100%; max-width: 780px; background: var(--card); border-radius: 16px; box-shadow: 0 10px 30px rgba(15,23,42,0.07); padding: 28px; border: 1px solid var(--border); align-self: flex-start; }
+    h1 { margin: 0 0 6px; font-size: 24px; color: #1e293b; }
+    p.subtitle { margin: 0 0 22px; color: var(--muted); font-size: 14px; line-height: 1.5; }
     .form-group { margin-bottom: 16px; }
-    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
-    input[type="text"], select { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; outline: none; background: #fff; }
-    input[type="text"]:focus, select:focus { border-color: var(--primary); }
-    .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; background: var(--primary); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px;
+      font-size: 15px; outline: none; background: #fff; transition: 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    textarea { min-height: 130px; resize: vertical; line-height: 1.5; }
+    .level-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 560px) { .level-grid { grid-template-columns: 1fr; } }
+    .level-card {
+      border: 2px solid var(--border); border-radius: 12px; padding: 14px; cursor: pointer;
+      transition: 0.15s; text-align: center; background: #fff;
+    }
+    .level-card:hover { border-color: #a5b4fc; background: #f8fafc; }
+    .level-card.active { border-color: var(--primary); background: #eef2ff; }
+    .level-card.disabled { opacity: 0.5; cursor: not-allowed; background: #f8fafc; }
+    .level-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+    .level-meta { font-size: 12px; color: var(--muted); }
+    .btn {
+      width: 100%; padding: 13px 16px; border: none; border-radius: 10px; background: var(--primary);
+      color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s;
+    }
     .btn:hover { background: var(--primary-hover); }
     .btn:disabled { background: #94a3b8; cursor: not-allowed; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 8px; }
-    .badge { font-size: 13px; font-weight: 600; color: var(--primary); background: #eef2ff; padding: 4px 10px; border-radius: 999px; }
-    .timer { font-weight: 700; color: var(--danger); background: var(--danger-bg); padding: 6px 12px; border-radius: 999px; font-size: 14px; }
-    .question-text { font-size: 18px; font-weight: 600; margin-bottom: 16px; line-height: 1.5; }
-    .options { display: grid; gap: 10px; margin-bottom: 24px; }
-    .option-btn { text-align: left; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; cursor: pointer; font-size: 15px; transition: 0.15s; line-height: 1.4; }
-    .option-btn:hover { border-color: var(--primary); background: #eef2ff; }
-    .option-btn.selected { border-color: var(--primary); background: #e0e7ff; font-weight: 600; }
-    .nav-btns { display: flex; gap: 12px; }
     .btn-secondary { background: #e2e8f0; color: var(--text); }
     .btn-secondary:hover { background: #cbd5e1; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-outline:hover { background: #eef2ff; }
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 8px;
+    }
+    .badge { font-size: 12px; font-weight: 700; color: var(--primary); background: #eef2ff; padding: 5px 11px; border-radius: 999px; }
+    .badge-essay { color: #0369a1; background: #e0f2fe; }
+    .timer { font-weight: 700; color: var(--danger); background: var(--danger-bg); padding: 6px 12px; border-radius: 999px; font-size: 14px; }
+    .q-nav-dots { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+    .dot {
+      width: 32px; height: 32px; border-radius: 8px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--muted);
+    }
+    .dot.answered { background: #e0e7ff; border-color: var(--primary); color: var(--primary); }
+    .dot.current { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .question-text { font-size: 18px; font-weight: 600; margin-bottom: 14px; line-height: 1.55; white-space: pre-line; }
+    .question-img { max-width: 100%; max-height: 360px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 16px; display: block; object-fit: contain; }
+    .options { display: grid; gap: 10px; margin-bottom: 22px; }
+    .option-btn {
+      text-align: left; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 10px;
+      background: #fff; cursor: pointer; font-size: 15px; transition: 0.15s; line-height: 1.45;
+    }
+    .option-btn:hover { border-color: var(--primary); background: #eef2ff; }
+    .option-btn.selected { border-color: var(--primary); background: #e0e7ff; font-weight: 600; }
+    .upload-box {
+      margin-top: 12px; padding: 14px; border: 1.5px dashed #94a3b8; border-radius: 10px;
+      background: #f8fafc; font-size: 14px;
+    }
+    .upload-box input[type="file"] { margin-top: 8px; width: 100%; }
+    .nav-btns { display: flex; gap: 12px; margin-top: 16px; }
     .score-box { text-align: center; padding: 24px; background: var(--success-bg); border: 1px solid var(--success-border); border-radius: 12px; margin-bottom: 16px; }
-    .score-number { font-size: 42px; font-weight: 800; color: var(--success); }
-    .status-msg { text-align: center; font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+    .score-number { font-size: 40px; font-weight: 800; color: var(--success); }
+    .status-msg { text-align: center; font-size: 14px; color: var(--muted); margin-bottom: 16px; font-weight: 500; }
+    .alert-box { padding: 12px 14px; border-radius: 10px; font-size: 14px; margin-bottom: 16px; }
+    .alert-danger { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger); }
+    .alert-info { background: var(--info-bg); border: 1px solid var(--info-border); color: #1e40af; }
     .review-title { font-size: 18px; font-weight: 700; margin: 24px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
     .review-item { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
     .review-item.correct { border-left: 5px solid var(--success); background: #f8fafc; }
     .review-item.wrong { border-left: 5px solid var(--danger); background: #fffdfd; }
-    .review-q { font-weight: 600; margin-bottom: 8px; line-height: 1.4; }
+    .review-item.essay { border-left: 5px solid #0284c7; background: #f8fafc; }
+    .review-q { font-weight: 600; margin-bottom: 8px; line-height: 1.45; white-space: pre-line; }
     .review-ans { font-size: 14px; margin: 4px 0; }
     .text-success { color: var(--success); font-weight: 600; }
     .text-danger { color: var(--danger); font-weight: 600; }
     .explanation { margin-top: 10px; padding: 10px 12px; background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 8px; font-size: 14px; color: #78350f; line-height: 1.45; }
-    .hidden { display: none; }
+    .offline-toggle { text-align: center; margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--border); font-size: 13px; color: var(--muted); }
+    .link-btn { background: none; border: none; color: var(--primary); font-weight: 600; cursor: pointer; text-decoration: underline; font-size: 13px; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- Màn hình bắt đầu -->
+    <!-- MÀN HÌNH BẮT ĐẦU -->
     <div id="start-screen">
-      <h1>Bài Kiểm Tra Trắc Nghiệm</h1>
-      <p class="subtitle">Câu hỏi và đáp án sẽ được xáo trộn tự động. Thời gian làm bài: <span id="intro-time">5</span> phút.</p>
+      <h1>Cổng Kiểm Tra Đánh Giá Năng Lực</h1>
+      <p class="subtitle">Chọn đúng cấp độ bài kiểm tra được phân công. Hệ thống sẽ tự động xáo trộn câu hỏi và đáp án cho từng lượt thi.</p>
+
+      <div id="load-alert" class="alert-box alert-info">Đang tải cấu hình đề thi từ hệ thống...</div>
+
       <div class="form-group">
-        <label for="fullName">Họ và tên *</label>
-        <input type="text" id="fullName" placeholder="Nhập họ và tên của bạn" required />
+        <label>1. Chọn cấp độ kiểm tra *</label>
+        <div class="level-grid" id="level-grid"></div>
       </div>
+
       <div class="form-group">
-        <label for="department">Bộ phận / Nhóm (không bắt buộc)</label>
-        <input type="text" id="department" placeholder="Ví dụ: Team Broker / Operations" />
+        <label for="fullName">2. Họ và tên *</label>
+        <input type="text" id="fullName" placeholder="Nhập họ và tên đầy đủ của bạn" />
       </div>
+
       <div class="form-group">
-        <label for="quizSet">Chọn bộ đề *</label>
-        <select id="quizSet"></select>
+        <label for="department">3. Bộ phận / Nhóm (không bắt buộc)</label>
+        <input type="text" id="department" placeholder="Ví dụ: SGN Clearance / Broker / Ứng viên" />
       </div>
-      <button class="btn" onclick="startQuiz()">Bắt đầu làm bài</button>
+
+      <div class="form-group hidden" id="pin-group">
+        <label for="accessPin">4. Mã PIN vào thi *</label>
+        <input type="password" id="accessPin" placeholder="Nhập mã PIN do người quản trị cung cấp" />
+      </div>
+
+      <button class="btn" id="start-btn" onclick="startQuiz()" disabled>Bắt đầu làm bài</button>
+
+      <!-- Chế độ Offline dự phòng -->
+      <div class="offline-toggle">
+        Không có mạng hoặc muốn thi thử từ file trên máy?
+        <button class="link-btn" onclick="toggleOfflineBox()">Mở chế độ Offline (Nạp file Excel)</button>
+        <div id="offline-box" class="hidden" style="margin-top:12px; text-align:left; padding:14px; background:#f8fafc; border:1px solid var(--border); border-radius:10px;">
+          <label for="localExcel">Chọn file đề thi Excel (.xlsx) từ máy tính:</label>
+          <input type="file" id="localExcel" accept=".xlsx,.xls" onchange="handleLocalExcel(event)" />
+          <div id="offline-file-status" style="font-size:13px; color:var(--muted); margin-top:6px;"></div>
+        </div>
+      </div>
     </div>
 
-    <!-- Màn hình làm bài -->
+    <!-- MÀN HÌNH LÀM BÀI -->
     <div id="quiz-screen" class="hidden">
       <div class="top-bar">
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span class="badge" id="active-set-badge">Bộ đề 1</span>
-          <span id="progress" style="font-weight:600; color:var(--muted);">Câu 1 / 3</span>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="badge" id="active-level-badge">Nhân viên</span>
+          <span class="badge badge-essay hidden" id="q-type-badge">Tự luận</span>
+          <span id="progress" style="font-weight:600; color:var(--muted); font-size:14px;">Câu 1 / 10</span>
         </div>
-        <span class="timer" id="timer">05:00</span>
+        <span class="timer" id="timer">15:00</span>
       </div>
+
+      <div class="q-nav-dots" id="q-nav-dots"></div>
+
       <div class="question-text" id="question-text"></div>
+      <img id="question-img" class="question-img hidden" alt="Hình minh họa câu hỏi" />
+
+      <!-- Khung trắc nghiệm -->
       <div class="options" id="options"></div>
+
+      <!-- Khung tự luận -->
+      <div id="essay-box" class="hidden">
+        <label for="essay-input">Nhập câu trả lời của bạn:</label>
+        <textarea id="essay-input" placeholder="Gõ nội dung bài làm tại đây..." oninput="saveEssayText()"></textarea>
+        <div id="essay-upload-box" class="upload-box hidden">
+          <strong>Đính kèm file bài làm (tùy chọn / theo yêu cầu đề):</strong>
+          <div style="font-size:12px; color:var(--muted); margin-top:2px;">Hỗ trợ Word, Excel, PDF, ảnh chụp (tối đa 10MB).</div>
+          <input type="file" id="essay-file-input" onchange="handleEssayFileSelect(event)" />
+          <div id="essay-file-name" style="margin-top:6px; font-size:13px; color:var(--primary); font-weight:600;"></div>
+        </div>
+      </div>
+
       <div class="nav-btns">
         <button class="btn btn-secondary" id="prev-btn" onclick="prevQuestion()">Quay lại</button>
         <button class="btn" id="next-btn" onclick="nextQuestion()">Tiếp theo</button>
       </div>
     </div>
 
-    <!-- Màn hình kết quả & Giải thích -->
+    <!-- MÀN HÌNH KẾT QUẢ -->
     <div id="result-screen" class="hidden">
       <h1 style="text-align:center;">Hoàn thành bài kiểm tra!</h1>
       <p class="subtitle" style="text-align:center;" id="result-user"></p>
       <div class="score-box">
-        <div style="font-size:14px; color:var(--muted); margin-bottom:4px;">Điểm số của bạn</div>
+        <div style="font-size:14px; color:var(--muted); margin-bottom:4px;" id="score-label">Điểm trắc nghiệm của bạn</div>
         <div class="score-number" id="score-display">0 / 0</div>
+        <div id="essay-note" class="hidden" style="margin-top:8px; font-size:13px; color:#0369a1; font-weight:600;"></div>
       </div>
-      <div class="status-msg" id="save-status">Đang lưu kết quả...</div>
+      <div class="status-msg" id="save-status">Đang đồng bộ kết quả và file bài làm...</div>
+      <div style="text-align:center; margin-bottom:18px;">
+        <button class="btn btn-outline hidden" id="download-offline-btn" style="max-width:300px;" onclick="downloadOfflineResult()">Tải file kết quả về máy (.json)</button>
+      </div>
 
-      <div class="review-title">Đáp án & Giải thích chi tiết</div>
-      <div id="review-list"></div>
+      <div id="review-section">
+        <div class="review-title">Đáp án & Giải thích chi tiết</div>
+        <div id="review-list"></div>
+      </div>
     </div>
   </div>
 
   <script>
-    // ====== CẤU HÌNH CỦA PHƯƠNG ======
+    // ====== CẤU HÌNH SUPABASE CỦA PHƯƠNG ======
     const SUPABASE_URL = "https://luiegtzdwsfwhnmloghg.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_VKwM2gIBgpf3gF5ji-oOeA_RP_IurkN";
-    const QUIZ_DURATION_MINUTES = 5;
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // Danh sách các bộ đề (cùng dùng chung ngân hàng câu hỏi nhưng mỗi người chọn 1 mã đề)
-    const QUIZ_SETS = [
-      { id: "Bộ đề 1", name: "Bộ đề 1 (Ngẫu nhiên từ ngân hàng câu hỏi)" },
-      { id: "Bộ đề 2", name: "Bộ đề 2 (Ngẫu nhiên từ ngân hàng câu hỏi)" },
-      { id: "Bộ đề 3", name: "Bộ đề 3 (Ngẫu nhiên từ ngân hàng câu hỏi)" }
-    ];
+    let examConfigs = [];
+    let selectedConfig = null;
+    let offlineMode = false;
+    let offlineQuestions = [];
+    let offlineFileName = "";
 
-    // Ngân hàng câu hỏi gốc (correct là vị trí đáp án đúng trong mảng options: 0=A, 1=B, 2=C, 3=D)
-    const QUESTIONS = [
-      {
-        question: "Chứng từ nào là bắt buộc để làm thủ tục thông quan lô hàng thương mại?",
-        options: [
-          "Commercial Invoice & Packing List",
-          "Chỉ cần ảnh chụp hàng hóa",
-          "Tin nhắn Zalo xác nhận",
-          "Không cần chứng từ"
-        ],
-        correct: 0,
-        explanation: "Commercial Invoice (Hóa đơn thương mại) và Packing List (Phiếu đóng gói) là bộ chứng từ cơ bản bắt buộc để khai báo trị giá, mô tả hàng hóa và số lượng khi thông quan."
-      },
-      {
-        question: "Trong hệ thống VNACCS/VCIS, tờ khai luồng Vàng thường cần làm gì?",
-        options: [
-          "Tự động thông quan ngay",
-          "Kiểm tra chi tiết hồ sơ/chứng từ",
-          "Kiểm tra thực tế 100% hàng hóa",
-          "Hủy tờ khai"
-        ],
-        correct: 1,
-        explanation: "Phân luồng Vàng yêu cầu cơ quan hải quan kiểm tra chi tiết hồ sơ, chứng từ trước khi thông quan (chưa cần kiểm tra thực tế hàng hóa như luồng Đỏ)."
-      },
-      {
-        question: "Mục tiêu của việc chuẩn hóa quy trình kiểm tra chứng từ trước khi truyền tờ khai là gì?",
-        options: [
-          "Tăng thời gian chờ",
-          "Giảm sai sót và hạn chế sửa tờ khai (AMA)",
-          "Tăng chi phí lưu kho",
-          "Không có tác dụng rõ rệt"
-        ],
-        correct: 1,
-        explanation: "Kiểm tra kỹ từ đầu giúp hạn chế sai lệch thông tin, giảm tối đa việc phải khai sửa đổi bổ sung (AMA) và tránh phát sinh trễ SLA."
+    let activeQuestions = [];
+    let userAnswers = []; // MC: index (0..3) | ESSAY: { text: "", file: File|null, fileUrl: "" }
+    let currentIdx = 0;
+    let timeLeft = 15 * 60;
+    let timerInterval = null;
+    let startTime = null;
+    let userInfo = { fullName: "", department: "", levelName: "", examFile: "" };
+    let lastSubmittedPayload = null;
+
+    // ====== KHỞI TẠO & TẢI CẤU HÌNH 3 CẤP ======
+    async function initApp() {
+      const alertEl = document.getElementById("load-alert");
+      try {
+        const { data, error } = await sb
+          .from("exam_configs")
+          .select("*")
+          .order("level_key", { ascending: true });
+
+        if (error) throw error;
+        // Sắp xếp đúng thứ tự Phỏng vấn -> Nhân viên -> Lead
+        const order = { phong_van: 1, nhan_vien: 2, lead: 3 };
+        examConfigs = (data || []).sort((a, b) => (order[a.level_key] || 9) - (order[b.level_key] || 9));
+        renderLevelCards();
+        alertEl.classList.add("hidden");
+      } catch (err) {
+        console.error(err);
+        alertEl.className = "alert-box alert-danger";
+        alertEl.textContent = "Không kết nối được máy chủ Supabase. Bạn có thể dùng chế độ Offline bên dưới để nạp file Excel từ máy.";
       }
-    ];
-    // ================================================
+    }
 
-    // Khởi tạo dropdown bộ đề & thời gian
-    document.getElementById("intro-time").textContent = QUIZ_DURATION_MINUTES;
-    const setSelect = document.getElementById("quizSet");
-    QUIZ_SETS.forEach(s => {
-      const opt = document.createElement("option");
-      opt.value = s.id;
-      opt.textContent = s.name;
-      setSelect.appendChild(opt);
-    });
+    function renderLevelCards() {
+      const grid = document.getElementById("level-grid");
+      grid.innerHTML = "";
+      examConfigs.forEach(cfg => {
+        const isReady = cfg.is_active && cfg.excel_file;
+        const card = document.createElement("div");
+        card.className = "level-card" + (isReady ? "" : " disabled");
+        card.innerHTML = `
+          <div class="level-title">${cfg.level_name}</div>
+          <div class="level-meta">${isReady ? `${cfg.duration_minutes} phút` + (cfg.num_questions > 0 ? ` • ${cfg.num_questions} câu` : " • Toàn bộ đề") : "Chưa mở đề"}</div>
+          ${cfg.access_pin && isReady ? `<div class="level-meta" style="color:var(--primary); margin-top:2px;">🔒 Yêu cầu PIN</div>` : ""}
+        `;
+        if (isReady) {
+          card.onclick = () => selectLevel(cfg, card);
+        }
+        grid.appendChild(card);
+      });
+    }
 
-    // Hàm xáo trộn Fisher-Yates
+    function selectLevel(cfg, cardEl) {
+      offlineMode = false;
+      selectedConfig = cfg;
+      document.querySelectorAll(".level-card").forEach(c => c.classList.remove("active"));
+      cardEl.classList.add("active");
+
+      const pinGroup = document.getElementById("pin-group");
+      if (cfg.access_pin && cfg.access_pin.trim() !== "") {
+        pinGroup.classList.remove("hidden");
+      } else {
+        pinGroup.classList.add("hidden");
+        document.getElementById("accessPin").value = "";
+      }
+      document.getElementById("start-btn").disabled = false;
+    }
+
+    // ====== CHẾ ĐỘ OFFLINE ======
+    function toggleOfflineBox() {
+      document.getElementById("offline-box").classList.toggle("hidden");
+    }
+
+    async function handleLocalExcel(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const status = document.getElementById("offline-file-status");
+      try {
+        const buffer = await file.arrayBuffer();
+        offlineQuestions = parseExcelBuffer(buffer);
+        if (offlineQuestions.length === 0) throw new Error("Không tìm thấy câu hỏi hợp lệ trong file.");
+        offlineMode = true;
+        offlineFileName = file.name;
+        selectedConfig = {
+          level_name: "Chế độ Offline",
+          excel_file: file.name,
+          num_questions: 0,
+          duration_minutes: 20,
+          access_pin: "",
+          show_explanation: true
+        };
+        document.querySelectorAll(".level-card").forEach(c => c.classList.remove("active"));
+        document.getElementById("pin-group").classList.add("hidden");
+        document.getElementById("start-btn").disabled = false;
+        status.style.color = "var(--success)";
+        status.textContent = `✅ Đã nạp thành công ${offlineQuestions.length} câu hỏi từ "${file.name}". Bấm "Bắt đầu làm bài"!`;
+      } catch (err) {
+        status.style.color = "var(--danger)";
+        status.textContent = "❌ Lỗi đọc file Excel: " + err.message;
+      }
+    }
+
+    // ====== ĐỌC & CHUẨN HÓA FILE EXCEL ======
+    function parseExcelBuffer(arrayBuffer) {
+      const wb = XLSX.read(arrayBuffer, { type: "array" });
+      const sheetName = wb.SheetNames.includes("De_Thi") ? "De_Thi" : wb.SheetNames[0];
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "" });
+      const parsed = [];
+
+      rows.forEach(r => {
+        const qText = String(r.Cau_Hoi || r.cau_hoi || "").trim();
+        if (!qText) return;
+        const rawType = String(r.Loai_Cau || r.loai_cau || "MC").trim().toUpperCase();
+        const isEssay = rawType === "ESSAY" || rawType === "TULUAN" || rawType === "TU_LUAN" || rawType === "FILE";
+        const imgVal = String(r.Hinh_Anh || r.hinh_anh || "").trim();
+        const explanation = String(r.Giai_Thich || r.giai_thich || "").trim();
+
+        if (isEssay) {
+          const allowUploadRaw = String(r.Cho_Phep_Upload || r.cho_phep_upload || "Co").trim().toLowerCase();
+          const allowUpload = !["khong", "no", "false", "0"].includes(allowUploadRaw);
+          parsed.push({
+            type: "ESSAY",
+            question: qText,
+            image: resolveImageUrl(imgVal),
+            allowUpload: allowUpload,
+            explanation: explanation
+          });
+        } else {
+          const opts = [r.A, r.B, r.C, r.D].map(v => String(v ?? "").trim()).filter(v => v !== "");
+          if (opts.length < 2) return;
+          const ansLetter = String(r.Dap_An_Dung || r.dap_an_dung || "A").trim().toUpperCase();
+          const letterMap = { A: 0, B: 1, C: 2, D: 3 };
+          const correctIdx = letterMap[ansLetter] !== undefined ? letterMap[ansLetter] : 0;
+          parsed.push({
+            type: "MC",
+            question: qText,
+            image: resolveImageUrl(imgVal),
+            options: opts,
+            correct: correctIdx < opts.length ? correctIdx : 0,
+            explanation: explanation
+          });
+        }
+      });
+      return parsed;
+    }
+
+    function resolveImageUrl(imgVal) {
+      if (!imgVal) return "";
+      if (imgVal.startsWith("http://") || imgVal.startsWith("https://") || imgVal.startsWith("images/")) {
+        return imgVal;
+      }
+      // Mặc định lấy từ Supabase Storage bucket exam-images
+      return `${SUPABASE_URL}/storage/v1/object/public/exam-images/${encodeURIComponent(imgVal)}`;
+    }
+
     function shuffle(array) {
       const arr = array.slice();
       for (let i = arr.length - 1; i > 0; i--) {
@@ -184,49 +385,81 @@
       return arr;
     }
 
-    let activeQuestions = [];
-    let userAnswers = [];
-    let currentIdx = 0;
-    let timeLeft = QUIZ_DURATION_MINUTES * 60;
-    let timerInterval = null;
-    let startTime = null;
-    let userInfo = { fullName: "", department: "", quizSet: "" };
-
-    function prepareShuffledQuiz() {
-      const shuffledQs = shuffle(QUESTIONS);
-      activeQuestions = shuffledQs.map(q => {
-        const correctText = q.options[q.correct];
-        const shuffledOpts = shuffle(q.options);
-        const newCorrectIdx = shuffledOpts.indexOf(correctText);
-        return {
-          question: q.question,
-          options: shuffledOpts,
-          correct: newCorrectIdx,
-          explanation: q.explanation || ""
-        };
-      });
-      userAnswers = new Array(activeQuestions.length).fill(null);
-    }
-
-    function startQuiz() {
+    // ====== BẮT ĐẦU LÀM BÀI ======
+    async function startQuiz() {
       const nameInput = document.getElementById("fullName").value.trim();
       if (!nameInput) {
         alert("Vui lòng nhập Họ và tên để bắt đầu!");
         return;
       }
-      userInfo.fullName = nameInput;
-      userInfo.department = document.getElementById("department").value.trim();
-      userInfo.quizSet = setSelect.value;
+      if (!selectedConfig) {
+        alert("Vui lòng chọn cấp độ kiểm tra!");
+        return;
+      }
+      if (selectedConfig.access_pin && selectedConfig.access_pin.trim() !== "") {
+        const enteredPin = document.getElementById("accessPin").value.trim();
+        if (enteredPin !== selectedConfig.access_pin.trim()) {
+          alert("Mã PIN không chính xác. Vui lòng kiểm tra lại!");
+          return;
+        }
+      }
 
-      prepareShuffledQuiz();
+      const startBtn = document.getElementById("start-btn");
+      startBtn.disabled = true;
+      startBtn.textContent = "Đang tải đề thi...";
 
-      document.getElementById("active-set-badge").textContent = userInfo.quizSet;
-      document.getElementById("start-screen").classList.add("hidden");
-      document.getElementById("quiz-screen").classList.remove("hidden");
+      try {
+        let bank = [];
+        if (offlineMode) {
+          bank = offlineQuestions;
+        } else {
+          const fileUrl = `${SUPABASE_URL}/storage/v1/object/public/exam-library/${encodeURIComponent(selectedConfig.excel_file)}?t=${Date.now()}`;
+          const resp = await fetch(fileUrl);
+          if (!resp.ok) throw new Error("Không tải được file đề thi từ thư viện (" + resp.status + ")");
+          const buf = await resp.arrayBuffer();
+          bank = parseExcelBuffer(buf);
+        }
 
-      startTime = Date.now();
-      renderQuestion();
-      startTimer();
+        if (bank.length === 0) throw new Error("File đề thi không có câu hỏi nào!");
+
+        // Xáo trộn ngân hàng đề và rút N câu (nếu num_questions > 0)
+        let picked = shuffle(bank);
+        if (selectedConfig.num_questions > 0 && selectedConfig.num_questions < picked.length) {
+          picked = picked.slice(0, selectedConfig.num_questions);
+        }
+
+        // Xáo trộn đáp án A/B/C/D cho từng câu trắc nghiệm
+        activeQuestions = picked.map(q => {
+          if (q.type === "MC") {
+            const correctText = q.options[q.correct];
+            const shuffledOpts = shuffle(q.options);
+            return { ...q, options: shuffledOpts, correct: shuffledOpts.indexOf(correctText) };
+          }
+          return q;
+        });
+
+        userAnswers = activeQuestions.map(q => q.type === "MC" ? null : { text: "", file: null, fileName: "", fileUrl: "" });
+        userInfo = {
+          fullName: nameInput,
+          department: document.getElementById("department").value.trim(),
+          levelName: selectedConfig.level_name,
+          examFile: selectedConfig.excel_file
+        };
+        timeLeft = (selectedConfig.duration_minutes || 15) * 60;
+        currentIdx = 0;
+
+        document.getElementById("active-level-badge").textContent = userInfo.levelName;
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+
+        startTime = Date.now();
+        renderQuestion();
+        startTimer();
+      } catch (err) {
+        alert("Lỗi khi mở đề thi: " + err.message);
+        startBtn.disabled = false;
+        startBtn.textContent = "Bắt đầu làm bài";
+      }
     }
 
     function startTimer() {
@@ -236,6 +469,7 @@
         updateTimerDisplay();
         if (timeLeft <= 0) {
           clearInterval(timerInterval);
+          alert("Đã hết thời gian làm bài! Hệ thống sẽ tự động nộp bài.");
           submitQuiz();
         }
       }, 1000);
@@ -247,35 +481,96 @@
       document.getElementById("timer").textContent = `${m}:${s}`;
     }
 
+    function isQuestionAnswered(idx) {
+      const q = activeQuestions[idx];
+      const ans = userAnswers[idx];
+      if (q.type === "MC") return ans !== null;
+      return (ans.text && ans.text.trim() !== "") || ans.file !== null;
+    }
+
+    function renderDots() {
+      const dotsDiv = document.getElementById("q-nav-dots");
+      dotsDiv.innerHTML = "";
+      activeQuestions.forEach((_, idx) => {
+        const b = document.createElement("button");
+        b.className = "dot" + (idx === currentIdx ? " current" : (isQuestionAnswered(idx) ? " answered" : ""));
+        b.textContent = idx + 1;
+        b.onclick = () => { currentIdx = idx; renderQuestion(); };
+        dotsDiv.appendChild(b);
+      });
+    }
+
     function renderQuestion() {
       const q = activeQuestions[currentIdx];
       document.getElementById("progress").textContent = `Câu ${currentIdx + 1} / ${activeQuestions.length}`;
       document.getElementById("question-text").textContent = `Câu ${currentIdx + 1}: ${q.question}`;
+      document.getElementById("q-type-badge").classList.toggle("hidden", q.type !== "ESSAY");
 
-      const letters = ["A", "B", "C", "D", "E", "F"];
+      const imgEl = document.getElementById("question-img");
+      if (q.image) {
+        imgEl.src = q.image;
+        imgEl.classList.remove("hidden");
+      } else {
+        imgEl.classList.add("hidden");
+        imgEl.src = "";
+      }
+
       const optionsDiv = document.getElementById("options");
-      optionsDiv.innerHTML = "";
-      q.options.forEach((opt, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "option-btn" + (userAnswers[currentIdx] === idx ? " selected" : "");
-        btn.textContent = `${letters[idx]}. ${opt}`;
-        btn.onclick = () => {
-          userAnswers[currentIdx] = idx;
-          renderQuestion();
-        };
-        optionsDiv.appendChild(btn);
-      });
+      const essayBox = document.getElementById("essay-box");
+
+      if (q.type === "MC") {
+        optionsDiv.classList.remove("hidden");
+        essayBox.classList.add("hidden");
+        const letters = ["A", "B", "C", "D"];
+        optionsDiv.innerHTML = "";
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn" + (userAnswers[currentIdx] === idx ? " selected" : "");
+          btn.textContent = `${letters[idx]}. ${opt}`;
+          btn.onclick = () => {
+            userAnswers[currentIdx] = idx;
+            renderQuestion();
+          };
+          optionsDiv.appendChild(btn);
+        });
+      } else {
+        optionsDiv.classList.add("hidden");
+        essayBox.classList.remove("hidden");
+        const ans = userAnswers[currentIdx];
+        document.getElementById("essay-input").value = ans.text || "";
+        const uploadBox = document.getElementById("essay-upload-box");
+        uploadBox.classList.toggle("hidden", !q.allowUpload);
+        document.getElementById("essay-file-input").value = "";
+        document.getElementById("essay-file-name").textContent = ans.fileName ? `📎 Đã chọn file: ${ans.fileName}` : "";
+      }
 
       document.getElementById("prev-btn").disabled = currentIdx === 0;
       document.getElementById("next-btn").textContent =
         currentIdx === activeQuestions.length - 1 ? "Nộp bài" : "Tiếp theo";
+      renderDots();
+    }
+
+    function saveEssayText() {
+      userAnswers[currentIdx].text = document.getElementById("essay-input").value;
+      renderDots();
+    }
+
+    function handleEssayFileSelect(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024) {
+        alert("File vượt quá 10MB. Vui lòng chọn file nhỏ hơn!");
+        e.target.value = "";
+        return;
+      }
+      userAnswers[currentIdx].file = file;
+      userAnswers[currentIdx].fileName = file.name;
+      document.getElementById("essay-file-name").textContent = `📎 Đã chọn file: ${file.name}`;
+      renderDots();
     }
 
     function prevQuestion() {
-      if (currentIdx > 0) {
-        currentIdx--;
-        renderQuestion();
-      }
+      if (currentIdx > 0) { currentIdx--; renderQuestion(); }
     }
 
     function nextQuestion() {
@@ -283,84 +578,168 @@
         currentIdx++;
         renderQuestion();
       } else {
-        if (confirm("Bạn chắc chắn muốn nộp bài chứ?")) {
-          submitQuiz();
-        }
+        const unanswered = activeQuestions.filter((_, i) => !isQuestionAnswered(i)).length;
+        const msg = unanswered > 0
+          ? `Bạn còn ${unanswered} câu chưa trả lời. Bạn vẫn chắc chắn muốn nộp bài chứ?`
+          : "Bạn chắc chắn muốn nộp bài chứ?";
+        if (confirm(msg)) submitQuiz();
       }
     }
 
+    function sanitizeFilename(name) {
+      return name
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d").replace(/Đ/g, "D")
+        .replace(/[^a-zA-Z0-9._-]/g, "_");
+    }
+
+    // ====== NỘP BÀI, UPLOAD FILE TỰ LUẬN & LƯU KẾT QUẢ ======
     async function submitQuiz() {
       clearInterval(timerInterval);
       const timeSpent = Math.round((Date.now() - startTime) / 1000);
 
-      let score = 0;
-      const details = activeQuestions.map((q, idx) => {
-        const isCorrect = userAnswers[idx] === q.correct;
-        if (isCorrect) score++;
-        return {
-          question: q.question,
-          chosen: userAnswers[idx] !== null ? q.options[userAnswers[idx]] : "Bỏ trống",
-          correctAnswer: q.options[q.correct],
-          isCorrect: isCorrect,
-          explanation: q.explanation
-        };
-      });
-
       document.getElementById("quiz-screen").classList.add("hidden");
       document.getElementById("result-screen").classList.remove("hidden");
       document.getElementById("result-user").textContent =
-        `${userInfo.fullName}${userInfo.department ? " - " + userInfo.department : ""} | ${userInfo.quizSet}`;
-      document.getElementById("score-display").textContent = `${score} / ${activeQuestions.length}`;
+        `${userInfo.fullName}${userInfo.department ? " - " + userInfo.department : ""} | ${userInfo.levelName}`;
 
-      // Hiển thị danh sách giải thích chi tiết
-      const reviewList = document.getElementById("review-list");
-      reviewList.innerHTML = "";
-      details.forEach((item, idx) => {
-        const div = document.createElement("div");
-        div.className = "review-item " + (item.isCorrect ? "correct" : "wrong");
-        div.innerHTML = `
-          <div class="review-q">Câu ${idx + 1}: ${item.question}</div>
-          <div class="review-ans">Bạn chọn: <span class="${item.isCorrect ? "text-success" : "text-danger"}">${item.chosen} ${item.isCorrect ? "✓" : "✗"}</span></div>
-          ${!item.isCorrect ? `<div class="review-ans">Đáp án đúng: <span class="text-success">${item.correctAnswer}</span></div>` : ""}
-          ${item.explanation ? `<div class="explanation"><strong>Giải thích:</strong> ${item.explanation}</div>` : ""}
-        `;
-        reviewList.appendChild(div);
+      const statusEl = document.getElementById("save-status");
+      statusEl.textContent = "Đang xử lý và lưu bài làm...";
+
+      // Upload các file tự luận lên Supabase Storage (nếu có và đang online)
+      if (!offlineMode) {
+        for (let i = 0; i < activeQuestions.length; i++) {
+          const q = activeQuestions[i];
+          const ans = userAnswers[i];
+          if (q.type === "ESSAY" && ans.file) {
+            try {
+              const safeName = `${Date.now()}_${sanitizeFilename(userInfo.fullName)}_cau${i + 1}_${sanitizeFilename(ans.file.name)}`;
+              const { error: upErr } = await sb.storage.from("exam-submissions").upload(safeName, ans.file);
+              if (!upErr) {
+                ans.fileUrl = `${SUPABASE_URL}/storage/v1/object/public/exam-submissions/${encodeURIComponent(safeName)}`;
+              }
+            } catch (e) {
+              console.error("Upload essay file error:", e);
+            }
+          }
+        }
+      }
+
+      let mcScore = 0;
+      let mcTotal = 0;
+      let essayCount = 0;
+
+      const details = activeQuestions.map((q, idx) => {
+        if (q.type === "MC") {
+          mcTotal++;
+          const isCorrect = userAnswers[idx] === q.correct;
+          if (isCorrect) mcScore++;
+          return {
+            type: "MC",
+            question: q.question,
+            chosen: userAnswers[idx] !== null ? q.options[userAnswers[idx]] : "Bỏ trống",
+            correctAnswer: q.options[q.correct],
+            isCorrect: isCorrect,
+            explanation: q.explanation
+          };
+        } else {
+          essayCount++;
+          const ans = userAnswers[idx];
+          return {
+            type: "ESSAY",
+            question: q.question,
+            essayText: ans.text || "",
+            fileName: ans.fileName || "",
+            fileUrl: ans.fileUrl || "",
+            explanation: q.explanation
+          };
+        }
       });
 
-      // Lưu kết quả lên Supabase
-      const statusEl = document.getElementById("save-status");
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/quiz_results`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_ANON_KEY,
-            "Prefer": "return=minimal"
-          },
-          body: JSON.stringify({
-            full_name: userInfo.fullName,
-            department: userInfo.department,
-            quiz_set: userInfo.quizSet,
-            score: score,
-            total: activeQuestions.length,
-            time_spent_seconds: timeSpent,
-            answers_detail: details
-          })
-        });
+      document.getElementById("score-display").textContent = mcTotal > 0 ? `${mcScore} / ${mcTotal}` : "Đã nộp";
+      if (essayCount > 0) {
+        const note = document.getElementById("essay-note");
+        note.textContent = `Bao gồm ${essayCount} câu tự luận (đã ghi nhận, chờ quản trị viên chấm điểm).`;
+        note.classList.remove("hidden");
+      }
 
-        if (res.ok) {
-          statusEl.textContent = "✅ Kết quả đã được ghi nhận an toàn!";
-          statusEl.style.color = "var(--success)";
-        } else {
-          const errText = await res.text();
-          throw new Error(`HTTP ${res.status}: ${errText}`);
-        }
+      // Hiển thị giải thích chi tiết (nếu Admin bật)
+      const reviewSection = document.getElementById("review-section");
+      if (selectedConfig.show_explanation !== false) {
+        reviewSection.classList.remove("hidden");
+        const reviewList = document.getElementById("review-list");
+        reviewList.innerHTML = "";
+        details.forEach((item, idx) => {
+          const div = document.createElement("div");
+          if (item.type === "MC") {
+            div.className = "review-item " + (item.isCorrect ? "correct" : "wrong");
+            div.innerHTML = `
+              <div class="review-q">Câu ${idx + 1}: ${item.question}</div>
+              <div class="review-ans">Bạn chọn: <span class="${item.isCorrect ? "text-success" : "text-danger"}">${item.chosen} ${item.isCorrect ? "✓" : "✗"}</span></div>
+              ${!item.isCorrect ? `<div class="review-ans">Đáp án đúng: <span class="text-success">${item.correctAnswer}</span></div>` : ""}
+              ${item.explanation ? `<div class="explanation"><strong>Giải thích:</strong> ${item.explanation}</div>` : ""}
+            `;
+          } else {
+            div.className = "review-item essay";
+            div.innerHTML = `
+              <div class="review-q">Câu ${idx + 1} (Tự luận): ${item.question}</div>
+              <div class="review-ans"><strong>Bài làm:</strong> ${item.essayText ? item.essayText.replace(/\n/g, "<br>") : "<em>(Không nhập chữ)</em>"}</div>
+              ${item.fileName ? `<div class="review-ans"><strong>File đính kèm:</strong> ${item.fileUrl ? `<a href="${item.fileUrl}" target="_blank">${item.fileName}</a>` : item.fileName}</div>` : ""}
+              ${item.explanation ? `<div class="explanation"><strong>Gợi ý đáp án:</strong> ${item.explanation}</div>` : ""}
+            `;
+          }
+          reviewList.appendChild(div);
+        });
+      } else {
+        reviewSection.classList.add("hidden");
+      }
+
+      lastSubmittedPayload = {
+        full_name: userInfo.fullName,
+        department: userInfo.department,
+        quiz_set: userInfo.levelName,
+        exam_level: userInfo.levelName,
+        exam_file: userInfo.examFile,
+        score: mcScore,
+        total: mcTotal,
+        mc_total: mcTotal,
+        essay_count: essayCount,
+        time_spent_seconds: timeSpent,
+        answers_detail: details
+      };
+
+      if (offlineMode) {
+        statusEl.textContent = "📌 Bạn đang làm ở chế độ Offline. Bấm nút bên dưới để tải file kết quả gửi cho người quản trị.";
+        statusEl.style.color = "#0369a1";
+        document.getElementById("download-offline-btn").classList.remove("hidden");
+        return;
+      }
+
+      try {
+        const { error } = await sb.from("quiz_results").insert([lastSubmittedPayload]);
+        if (error) throw error;
+        statusEl.textContent = "✅ Kết quả và bài làm đã được ghi nhận an toàn!";
+        statusEl.style.color = "var(--success)";
       } catch (err) {
-        console.error("Supabase error:", err);
-        statusEl.textContent = "⚠️ Chưa gửi được kết quả về hệ thống. Vui lòng chụp màn hình điểm số này.";
+        console.error("Save result error:", err);
+        statusEl.textContent = "⚠️ Chưa gửi được kết quả về hệ thống. Vui lòng tải file kết quả hoặc chụp màn hình điểm số này.";
         statusEl.style.color = "var(--danger)";
+        document.getElementById("download-offline-btn").classList.remove("hidden");
       }
     }
+
+    function downloadOfflineResult() {
+      if (!lastSubmittedPayload) return;
+      const blob = new Blob([JSON.stringify(lastSubmittedPayload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `KetQua_${sanitizeFilename(userInfo.fullName)}_${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    initApp();
   </script>
 </body>
 </html>
