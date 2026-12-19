@@ -105,8 +105,6 @@
     .text-success { color: var(--success); font-weight: 600; }
     .text-danger { color: var(--danger); font-weight: 600; }
     .explanation { margin-top: 10px; padding: 10px 12px; background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 8px; font-size: 14px; color: #78350f; line-height: 1.45; }
-    .offline-toggle { text-align: center; margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--border); font-size: 13px; color: var(--muted); }
-    .link-btn { background: none; border: none; color: var(--primary); font-weight: 600; cursor: pointer; text-decoration: underline; font-size: 13px; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -140,17 +138,6 @@
       </div>
 
       <button class="btn" id="start-btn" onclick="startQuiz()" disabled>Bắt đầu làm bài</button>
-
-      <!-- Chế độ Offline dự phòng -->
-      <div class="offline-toggle">
-        Không có mạng hoặc muốn thi thử từ file trên máy?
-        <button class="link-btn" onclick="toggleOfflineBox()">Mở chế độ Offline (Nạp file Excel)</button>
-        <div id="offline-box" class="hidden" style="margin-top:12px; text-align:left; padding:14px; background:#f8fafc; border:1px solid var(--border); border-radius:10px;">
-          <label for="localExcel">Chọn file đề thi Excel (.xlsx) từ máy tính:</label>
-          <input type="file" id="localExcel" accept=".xlsx,.xls" onchange="handleLocalExcel(event)" />
-          <div id="offline-file-status" style="font-size:13px; color:var(--muted); margin-top:6px;"></div>
-        </div>
-      </div>
     </div>
 
     <!-- MÀN HÌNH LÀM BÀI -->
@@ -201,7 +188,7 @@
       </div>
       <div class="status-msg" id="save-status">Đang đồng bộ kết quả và file bài làm...</div>
       <div style="text-align:center; margin-bottom:18px;">
-        <button class="btn btn-outline hidden" id="download-offline-btn" style="max-width:300px;" onclick="downloadOfflineResult()">Tải file kết quả về máy (.json)</button>
+        <button class="btn btn-outline hidden" id="download-backup-btn" style="max-width:300px;" onclick="downloadBackupResult()">Tải file kết quả dự phòng (.json)</button>
       </div>
 
       <div id="review-section">
@@ -212,19 +199,14 @@
   </div>
 
   <script>
-    // ====== CẤU HÌNH SUPABASE CỦA PHƯƠNG ======
     const SUPABASE_URL = "https://luiegtzdwsfwhnmloghg.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_VKwM2gIBgpf3gF5ji-oOeA_RP_IurkN";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let examConfigs = [];
     let selectedConfig = null;
-    let offlineMode = false;
-    let offlineQuestions = [];
-    let offlineFileName = "";
-
     let activeQuestions = [];
-    let userAnswers = []; // MC: index (0..3) | ESSAY: { text: "", file: File|null, fileUrl: "" }
+    let userAnswers = [];
     let currentIdx = 0;
     let timeLeft = 15 * 60;
     let timerInterval = null;
@@ -232,7 +214,6 @@
     let userInfo = { fullName: "", department: "", levelName: "", examFile: "" };
     let lastSubmittedPayload = null;
 
-    // ====== KHỞI TẠO & TẢI CẤU HÌNH 3 CẤP ======
     async function initApp() {
       const alertEl = document.getElementById("load-alert");
       try {
@@ -242,7 +223,6 @@
           .order("level_key", { ascending: true });
 
         if (error) throw error;
-        // Sắp xếp đúng thứ tự Phỏng vấn -> Nhân viên -> Lead
         const order = { phong_van: 1, nhan_vien: 2, lead: 3 };
         examConfigs = (data || []).sort((a, b) => (order[a.level_key] || 9) - (order[b.level_key] || 9));
         renderLevelCards();
@@ -250,7 +230,7 @@
       } catch (err) {
         console.error(err);
         alertEl.className = "alert-box alert-danger";
-        alertEl.textContent = "Không kết nối được máy chủ Supabase. Bạn có thể dùng chế độ Offline bên dưới để nạp file Excel từ máy.";
+        alertEl.textContent = "Không kết nối được máy chủ đề thi. Vui lòng kiểm tra kết nối mạng và tải lại trang.";
       }
     }
 
@@ -274,7 +254,6 @@
     }
 
     function selectLevel(cfg, cardEl) {
-      offlineMode = false;
       selectedConfig = cfg;
       document.querySelectorAll(".level-card").forEach(c => c.classList.remove("active"));
       cardEl.classList.add("active");
@@ -289,41 +268,6 @@
       document.getElementById("start-btn").disabled = false;
     }
 
-    // ====== CHẾ ĐỘ OFFLINE ======
-    function toggleOfflineBox() {
-      document.getElementById("offline-box").classList.toggle("hidden");
-    }
-
-    async function handleLocalExcel(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const status = document.getElementById("offline-file-status");
-      try {
-        const buffer = await file.arrayBuffer();
-        offlineQuestions = parseExcelBuffer(buffer);
-        if (offlineQuestions.length === 0) throw new Error("Không tìm thấy câu hỏi hợp lệ trong file.");
-        offlineMode = true;
-        offlineFileName = file.name;
-        selectedConfig = {
-          level_name: "Chế độ Offline",
-          excel_file: file.name,
-          num_questions: 0,
-          duration_minutes: 20,
-          access_pin: "",
-          show_explanation: true
-        };
-        document.querySelectorAll(".level-card").forEach(c => c.classList.remove("active"));
-        document.getElementById("pin-group").classList.add("hidden");
-        document.getElementById("start-btn").disabled = false;
-        status.style.color = "var(--success)";
-        status.textContent = `✅ Đã nạp thành công ${offlineQuestions.length} câu hỏi từ "${file.name}". Bấm "Bắt đầu làm bài"!`;
-      } catch (err) {
-        status.style.color = "var(--danger)";
-        status.textContent = "❌ Lỗi đọc file Excel: " + err.message;
-      }
-    }
-
-    // ====== ĐỌC & CHUẨN HÓA FILE EXCEL ======
     function parseExcelBuffer(arrayBuffer) {
       const wb = XLSX.read(arrayBuffer, { type: "array" });
       const sheetName = wb.SheetNames.includes("De_Thi") ? "De_Thi" : wb.SheetNames[0];
@@ -372,7 +316,6 @@
       if (imgVal.startsWith("http://") || imgVal.startsWith("https://") || imgVal.startsWith("images/")) {
         return imgVal;
       }
-      // Mặc định lấy từ Supabase Storage bucket exam-images
       return `${SUPABASE_URL}/storage/v1/object/public/exam-images/${encodeURIComponent(imgVal)}`;
     }
 
@@ -385,7 +328,6 @@
       return arr;
     }
 
-    // ====== BẮT ĐẦU LÀM BÀI ======
     async function startQuiz() {
       const nameInput = document.getElementById("fullName").value.trim();
       if (!nameInput) {
@@ -409,26 +351,19 @@
       startBtn.textContent = "Đang tải đề thi...";
 
       try {
-        let bank = [];
-        if (offlineMode) {
-          bank = offlineQuestions;
-        } else {
-          const fileUrl = `${SUPABASE_URL}/storage/v1/object/public/exam-library/${encodeURIComponent(selectedConfig.excel_file)}?t=${Date.now()}`;
-          const resp = await fetch(fileUrl);
-          if (!resp.ok) throw new Error("Không tải được file đề thi từ thư viện (" + resp.status + ")");
-          const buf = await resp.arrayBuffer();
-          bank = parseExcelBuffer(buf);
-        }
+        const fileUrl = `${SUPABASE_URL}/storage/v1/object/public/exam-library/${encodeURIComponent(selectedConfig.excel_file)}?t=${Date.now()}`;
+        const resp = await fetch(fileUrl);
+        if (!resp.ok) throw new Error("Không tải được file đề thi từ thư viện (" + resp.status + ")");
+        const buf = await resp.arrayBuffer();
+        const bank = parseExcelBuffer(buf);
 
         if (bank.length === 0) throw new Error("File đề thi không có câu hỏi nào!");
 
-        // Xáo trộn ngân hàng đề và rút N câu (nếu num_questions > 0)
         let picked = shuffle(bank);
         if (selectedConfig.num_questions > 0 && selectedConfig.num_questions < picked.length) {
           picked = picked.slice(0, selectedConfig.num_questions);
         }
 
-        // Xáo trộn đáp án A/B/C/D cho từng câu trắc nghiệm
         activeQuestions = picked.map(q => {
           if (q.type === "MC") {
             const correctText = q.options[q.correct];
@@ -593,7 +528,6 @@
         .replace(/[^a-zA-Z0-9._-]/g, "_");
     }
 
-    // ====== NỘP BÀI, UPLOAD FILE TỰ LUẬN & LƯU KẾT QUẢ ======
     async function submitQuiz() {
       clearInterval(timerInterval);
       const timeSpent = Math.round((Date.now() - startTime) / 1000);
@@ -606,21 +540,18 @@
       const statusEl = document.getElementById("save-status");
       statusEl.textContent = "Đang xử lý và lưu bài làm...";
 
-      // Upload các file tự luận lên Supabase Storage (nếu có và đang online)
-      if (!offlineMode) {
-        for (let i = 0; i < activeQuestions.length; i++) {
-          const q = activeQuestions[i];
-          const ans = userAnswers[i];
-          if (q.type === "ESSAY" && ans.file) {
-            try {
-              const safeName = `${Date.now()}_${sanitizeFilename(userInfo.fullName)}_cau${i + 1}_${sanitizeFilename(ans.file.name)}`;
-              const { error: upErr } = await sb.storage.from("exam-submissions").upload(safeName, ans.file);
-              if (!upErr) {
-                ans.fileUrl = `${SUPABASE_URL}/storage/v1/object/public/exam-submissions/${encodeURIComponent(safeName)}`;
-              }
-            } catch (e) {
-              console.error("Upload essay file error:", e);
+      for (let i = 0; i < activeQuestions.length; i++) {
+        const q = activeQuestions[i];
+        const ans = userAnswers[i];
+        if (q.type === "ESSAY" && ans.file) {
+          try {
+            const safeName = `${Date.now()}_${sanitizeFilename(userInfo.fullName)}_cau${i + 1}_${sanitizeFilename(ans.file.name)}`;
+            const { error: upErr } = await sb.storage.from("exam-submissions").upload(safeName, ans.file);
+            if (!upErr) {
+              ans.fileUrl = `${SUPABASE_URL}/storage/v1/object/public/exam-submissions/${encodeURIComponent(safeName)}`;
             }
+          } catch (e) {
+            console.error("Upload essay file error:", e);
           }
         }
       }
@@ -663,7 +594,6 @@
         note.classList.remove("hidden");
       }
 
-      // Hiển thị giải thích chi tiết (nếu Admin bật)
       const reviewSection = document.getElementById("review-section");
       if (selectedConfig.show_explanation !== false) {
         reviewSection.classList.remove("hidden");
@@ -708,13 +638,6 @@
         answers_detail: details
       };
 
-      if (offlineMode) {
-        statusEl.textContent = "📌 Bạn đang làm ở chế độ Offline. Bấm nút bên dưới để tải file kết quả gửi cho người quản trị.";
-        statusEl.style.color = "#0369a1";
-        document.getElementById("download-offline-btn").classList.remove("hidden");
-        return;
-      }
-
       try {
         const { error } = await sb.from("quiz_results").insert([lastSubmittedPayload]);
         if (error) throw error;
@@ -722,13 +645,13 @@
         statusEl.style.color = "var(--success)";
       } catch (err) {
         console.error("Save result error:", err);
-        statusEl.textContent = "⚠️ Chưa gửi được kết quả về hệ thống. Vui lòng tải file kết quả hoặc chụp màn hình điểm số này.";
+        statusEl.textContent = "⚠️ Kết nối mạng bị gián đoạn nên chưa gửi được về hệ thống. Vui lòng tải file kết quả dự phòng hoặc chụp màn hình điểm số này.";
         statusEl.style.color = "var(--danger)";
-        document.getElementById("download-offline-btn").classList.remove("hidden");
+        document.getElementById("download-backup-btn").classList.remove("hidden");
       }
     }
 
-    function downloadOfflineResult() {
+    function downloadBackupResult() {
       if (!lastSubmittedPayload) return;
       const blob = new Blob([JSON.stringify(lastSubmittedPayload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
