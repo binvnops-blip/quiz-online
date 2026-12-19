@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài Kiểm Tra Trắc Nghiệm</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --success-border: #bbf7d0;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 20px; }
+    .container { width: 100%; max-width: 720px; background: var(--card); border-radius: 16px; box-shadow: 0 10px 25px rgba(15,23,42,0.06); padding: 28px; border: 1px solid var(--border); }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p.subtitle { margin: 0 0 24px; color: var(--muted); font-size: 14px; }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    input[type="text"], select { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; outline: none; background: #fff; }
+    input[type="text"]:focus, select:focus { border-color: var(--primary); }
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; background: var(--primary); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .btn:hover { background: var(--primary-hover); }
+    .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 8px; }
+    .badge { font-size: 13px; font-weight: 600; color: var(--primary); background: #eef2ff; padding: 4px 10px; border-radius: 999px; }
+    .timer { font-weight: 700; color: var(--danger); background: var(--danger-bg); padding: 6px 12px; border-radius: 999px; font-size: 14px; }
+    .question-text { font-size: 18px; font-weight: 600; margin-bottom: 16px; line-height: 1.5; }
+    .options { display: grid; gap: 10px; margin-bottom: 24px; }
+    .option-btn { text-align: left; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; cursor: pointer; font-size: 15px; transition: 0.15s; line-height: 1.4; }
+    .option-btn:hover { border-color: var(--primary); background: #eef2ff; }
+    .option-btn.selected { border-color: var(--primary); background: #e0e7ff; font-weight: 600; }
+    .nav-btns { display: flex; gap: 12px; }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .score-box { text-align: center; padding: 24px; background: var(--success-bg); border: 1px solid var(--success-border); border-radius: 12px; margin-bottom: 16px; }
+    .score-number { font-size: 42px; font-weight: 800; color: var(--success); }
+    .status-msg { text-align: center; font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+    .review-title { font-size: 18px; font-weight: 700; margin: 24px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .review-item { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .review-item.correct { border-left: 5px solid var(--success); background: #f8fafc; }
+    .review-item.wrong { border-left: 5px solid var(--danger); background: #fffdfd; }
+    .review-q { font-weight: 600; margin-bottom: 8px; line-height: 1.4; }
+    .review-ans { font-size: 14px; margin: 4px 0; }
+    .text-success { color: var(--success); font-weight: 600; }
+    .text-danger { color: var(--danger); font-weight: 600; }
+    .explanation { margin-top: 10px; padding: 10px 12px; background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 8px; font-size: 14px; color: #78350f; line-height: 1.45; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Màn hình bắt đầu -->
+    <div id="start-screen">
+      <h1>Bài Kiểm Tra Trắc Nghiệm</h1>
+      <p class="subtitle">Câu hỏi và đáp án sẽ được xáo trộn tự động. Thời gian làm bài: <span id="intro-time">5</span> phút.</p>
+      <div class="form-group">
+        <label for="fullName">Họ và tên *</label>
+        <input type="text" id="fullName" placeholder="Nhập họ và tên của bạn" required />
+      </div>
+      <div class="form-group">
+        <label for="department">Bộ phận / Nhóm (không bắt buộc)</label>
+        <input type="text" id="department" placeholder="Ví dụ: Team Broker / Operations" />
+      </div>
+      <div class="form-group">
+        <label for="quizSet">Chọn bộ đề *</label>
+        <select id="quizSet"></select>
+      </div>
+      <button class="btn" onclick="startQuiz()">Bắt đầu làm bài</button>
+    </div>
+
+    <!-- Màn hình làm bài -->
+    <div id="quiz-screen" class="hidden">
+      <div class="top-bar">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="badge" id="active-set-badge">Bộ đề 1</span>
+          <span id="progress" style="font-weight:600; color:var(--muted);">Câu 1 / 3</span>
+        </div>
+        <span class="timer" id="timer">05:00</span>
+      </div>
+      <div class="question-text" id="question-text"></div>
+      <div class="options" id="options"></div>
+      <div class="nav-btns">
+        <button class="btn btn-secondary" id="prev-btn" onclick="prevQuestion()">Quay lại</button>
+        <button class="btn" id="next-btn" onclick="nextQuestion()">Tiếp theo</button>
+      </div>
+    </div>
+
+    <!-- Màn hình kết quả & Giải thích -->
+    <div id="result-screen" class="hidden">
+      <h1 style="text-align:center;">Hoàn thành bài kiểm tra!</h1>
+      <p class="subtitle" style="text-align:center;" id="result-user"></p>
+      <div class="score-box">
+        <div style="font-size:14px; color:var(--muted); margin-bottom:4px;">Điểm số của bạn</div>
+        <div class="score-number" id="score-display">0 / 0</div>
+      </div>
+      <div class="status-msg" id="save-status">Đang lưu kết quả...</div>
+
+      <div class="review-title">Đáp án & Giải thích chi tiết</div>
+      <div id="review-list"></div>
+    </div>
+  </div>
+
+  <script>
+    // ====== CẤU HÌNH CỦA PHƯƠNG ======
+    const SUPABASE_URL = "https://luiegtzdwsfwhnmloghg.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_VKwM2gIBgpf3gF5ji-oOeA_RP_IurkN";
+    const QUIZ_DURATION_MINUTES = 5;
+
+    // Danh sách các bộ đề (cùng dùng chung ngân hàng câu hỏi nhưng mỗi người chọn 1 mã đề)
+    const QUIZ_SETS = [
+      { id: "Bộ đề 1", name: "Bộ đề 1 (Ngẫu nhiên từ ngân hàng câu hỏi)" },
+      { id: "Bộ đề 2", name: "Bộ đề 2 (Ngẫu nhiên từ ngân hàng câu hỏi)" },
+      { id: "Bộ đề 3", name: "Bộ đề 3 (Ngẫu nhiên từ ngân hàng câu hỏi)" }
+    ];
+
+    // Ngân hàng câu hỏi gốc (correct là vị trí đáp án đúng trong mảng options: 0=A, 1=B, 2=C, 3=D)
+    const QUESTIONS = [
+      {
+        question: "Chứng từ nào là bắt buộc để làm thủ tục thông quan lô hàng thương mại?",
+        options: [
+          "Commercial Invoice & Packing List",
+          "Chỉ cần ảnh chụp hàng hóa",
+          "Tin nhắn Zalo xác nhận",
+          "Không cần chứng từ"
+        ],
+        correct: 0,
+        explanation: "Commercial Invoice (Hóa đơn thương mại) và Packing List (Phiếu đóng gói) là bộ chứng từ cơ bản bắt buộc để khai báo trị giá, mô tả hàng hóa và số lượng khi thông quan."
+      },
+      {
+        question: "Trong hệ thống VNACCS/VCIS, tờ khai luồng Vàng thường cần làm gì?",
+        options: [
+          "Tự động thông quan ngay",
+          "Kiểm tra chi tiết hồ sơ/chứng từ",
+          "Kiểm tra thực tế 100% hàng hóa",
+          "Hủy tờ khai"
+        ],
+        correct: 1,
+        explanation: "Phân luồng Vàng yêu cầu cơ quan hải quan kiểm tra chi tiết hồ sơ, chứng từ trước khi thông quan (chưa cần kiểm tra thực tế hàng hóa như luồng Đỏ)."
+      },
+      {
+        question: "Mục tiêu của việc chuẩn hóa quy trình kiểm tra chứng từ trước khi truyền tờ khai là gì?",
+        options: [
+          "Tăng thời gian chờ",
+          "Giảm sai sót và hạn chế sửa tờ khai (AMA)",
+          "Tăng chi phí lưu kho",
+          "Không có tác dụng rõ rệt"
+        ],
+        correct: 1,
+        explanation: "Kiểm tra kỹ từ đầu giúp hạn chế sai lệch thông tin, giảm tối đa việc phải khai sửa đổi bổ sung (AMA) và tránh phát sinh trễ SLA."
+      }
+    ];
+    // ================================================
+
+    // Khởi tạo dropdown bộ đề & thời gian
+    document.getElementById("intro-time").textContent = QUIZ_DURATION_MINUTES;
+    const setSelect = document.getElementById("quizSet");
+    QUIZ_SETS.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s.id;
+      opt.textContent = s.name;
+      setSelect.appendChild(opt);
+    });
+
+    // Hàm xáo trộn Fisher-Yates
+    function shuffle(array) {
+      const arr = array.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    let activeQuestions = [];
+    let userAnswers = [];
+    let currentIdx = 0;
+    let timeLeft = QUIZ_DURATION_MINUTES * 60;
+    let timerInterval = null;
+    let startTime = null;
+    let userInfo = { fullName: "", department: "", quizSet: "" };
+
+    function prepareShuffledQuiz() {
+      const shuffledQs = shuffle(QUESTIONS);
+      activeQuestions = shuffledQs.map(q => {
+        const correctText = q.options[q.correct];
+        const shuffledOpts = shuffle(q.options);
+        const newCorrectIdx = shuffledOpts.indexOf(correctText);
+        return {
+          question: q.question,
+          options: shuffledOpts,
+          correct: newCorrectIdx,
+          explanation: q.explanation || ""
+        };
+      });
+      userAnswers = new Array(activeQuestions.length).fill(null);
+    }
+
+    function startQuiz() {
+      const nameInput = document.getElementById("fullName").value.trim();
+      if (!nameInput) {
+        alert("Vui lòng nhập Họ và tên để bắt đầu!");
+        return;
+      }
+      userInfo.fullName = nameInput;
+      userInfo.department = document.getElementById("department").value.trim();
+      userInfo.quizSet = setSelect.value;
+
+      prepareShuffledQuiz();
+
+      document.getElementById("active-set-badge").textContent = userInfo.quizSet;
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("hidden");
+
+      startTime = Date.now();
+      renderQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          submitQuiz();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timeLeft / 60)).padStart(2, "0");
+      const s = String(timeLeft % 60).padStart(2, "0");
+      document.getElementById("timer").textContent = `${m}:${s}`;
+    }
+
+    function renderQuestion() {
+      const q = activeQuestions[currentIdx];
+      document.getElementById("progress").textContent = `Câu ${currentIdx + 1} / ${activeQuestions.length}`;
+      document.getElementById("question-text").textContent = `Câu ${currentIdx + 1}: ${q.question}`;
+
+      const letters = ["A", "B", "C", "D", "E", "F"];
+      const optionsDiv = document.getElementById("options");
+      optionsDiv.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn" + (userAnswers[currentIdx] === idx ? " selected" : "");
+        btn.textContent = `${letters[idx]}. ${opt}`;
+        btn.onclick = () => {
+          userAnswers[currentIdx] = idx;
+          renderQuestion();
+        };
+        optionsDiv.appendChild(btn);
+      });
+
+      document.getElementById("prev-btn").disabled = currentIdx === 0;
+      document.getElementById("next-btn").textContent =
+        currentIdx === activeQuestions.length - 1 ? "Nộp bài" : "Tiếp theo";
+    }
+
+    function prevQuestion() {
+      if (currentIdx > 0) {
+        currentIdx--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIdx < activeQuestions.length - 1) {
+        currentIdx++;
+        renderQuestion();
+      } else {
+        if (confirm("Bạn chắc chắn muốn nộp bài chứ?")) {
+          submitQuiz();
+        }
+      }
+    }
+
+    async function submitQuiz() {
+      clearInterval(timerInterval);
+      const timeSpent = Math.round((Date.now() - startTime) / 1000);
+
+      let score = 0;
+      const details = activeQuestions.map((q, idx) => {
+        const isCorrect = userAnswers[idx] === q.correct;
+        if (isCorrect) score++;
+        return {
+          question: q.question,
+          chosen: userAnswers[idx] !== null ? q.options[userAnswers[idx]] : "Bỏ trống",
+          correctAnswer: q.options[q.correct],
+          isCorrect: isCorrect,
+          explanation: q.explanation
+        };
+      });
+
+      document.getElementById("quiz-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.remove("hidden");
+      document.getElementById("result-user").textContent =
+        `${userInfo.fullName}${userInfo.department ? " - " + userInfo.department : ""} | ${userInfo.quizSet}`;
+      document.getElementById("score-display").textContent = `${score} / ${activeQuestions.length}`;
+
+      // Hiển thị danh sách giải thích chi tiết
+      const reviewList = document.getElementById("review-list");
+      reviewList.innerHTML = "";
+      details.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "review-item " + (item.isCorrect ? "correct" : "wrong");
+        div.innerHTML = `
+          <div class="review-q">Câu ${idx + 1}: ${item.question}</div>
+          <div class="review-ans">Bạn chọn: <span class="${item.isCorrect ? "text-success" : "text-danger"}">${item.chosen} ${item.isCorrect ? "✓" : "✗"}</span></div>
+          ${!item.isCorrect ? `<div class="review-ans">Đáp án đúng: <span class="text-success">${item.correctAnswer}</span></div>` : ""}
+          ${item.explanation ? `<div class="explanation"><strong>Giải thích:</strong> ${item.explanation}</div>` : ""}
+        `;
+        reviewList.appendChild(div);
+      });
+
+      // Lưu kết quả lên Supabase
+      const statusEl = document.getElementById("save-status");
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/quiz_results`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON_KEY,
+            "Prefer": "return=minimal"
+          },
+          body: JSON.stringify({
+            full_name: userInfo.fullName,
+            department: userInfo.department,
+            quiz_set: userInfo.quizSet,
+            score: score,
+            total: activeQuestions.length,
+            time_spent_seconds: timeSpent,
+            answers_detail: details
+          })
+        });
+
+        if (res.ok) {
+          statusEl.textContent = "✅ Kết quả đã được ghi nhận an toàn!";
+          statusEl.style.color = "var(--success)";
+        } else {
+          const errText = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errText}`);
+        }
+      } catch (err) {
+        console.error("Supabase error:", err);
+        statusEl.textContent = "⚠️ Chưa gửi được kết quả về hệ thống. Vui lòng chụp màn hình điểm số này.";
+        statusEl.style.color = "var(--danger)";
+      }
+    }
+  </script>
+</body>
+</html>
