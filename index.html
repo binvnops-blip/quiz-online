@@ -92,7 +92,7 @@
     .options { display: grid; gap: 10px; margin-bottom: 22px; }
     .option-btn {
       text-align: left; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 10px;
-      background: #fff; cursor: pointer; font-size: 15px; transition: 0.15s; line-height: 1.45;
+      background: #fff; cursor: pointer; font-size: 15px; transition: 0.15s; line-height: 1.45; white-space: pre-line;
     }
     .option-btn:hover { border-color: var(--primary); background: #eef2ff; }
     .option-btn.selected { border-color: var(--primary); background: #e0e7ff; font-weight: 600; }
@@ -115,10 +115,10 @@
     .review-item.wrong { border-left: 5px solid var(--danger); background: #fffdfd; }
     .review-item.essay { border-left: 5px solid #0284c7; background: #f8fafc; }
     .review-q { font-weight: 600; margin-bottom: 8px; line-height: 1.5; white-space: pre-line; }
-    .review-ans { font-size: 14px; margin: 4px 0; }
+    .review-ans { font-size: 14px; margin: 4px 0; white-space: pre-line; }
     .text-success { color: var(--success); font-weight: 600; }
     .text-danger { color: var(--danger); font-weight: 600; }
-    .explanation { margin-top: 10px; padding: 10px 12px; background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 8px; font-size: 14px; color: #78350f; line-height: 1.45; }
+    .explanation { margin-top: 10px; padding: 10px 12px; background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 8px; font-size: 14px; color: #78350f; line-height: 1.55; white-space: pre-line; }
     .hidden { display: none !important; }
   </style>
 </head>
