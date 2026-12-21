@@ -66,6 +66,37 @@
     }
     .badge { font-size: 12px; font-weight: 700; color: var(--primary); background: #eef2ff; padding: 5px 11px; border-radius: 999px; }
     .badge-essay { color: #0369a1; background: #e0f2fe; }
+    .badge-draw { color: #9333ea; background: #f3e8ff; }
+    .draw-box { margin-bottom: 18px; }
+    .draw-toolbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      background: #f8fafc; border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
+    }
+    .draw-tools-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .color-dot {
+      width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff;
+      box-shadow: 0 0 0 1.5px #cbd5e1; cursor: pointer; padding: 0; transition: 0.15s;
+    }
+    .color-dot.active { box-shadow: 0 0 0 2.5px var(--primary); transform: scale(1.12); }
+    .size-btn {
+      padding: 4px 10px; border-radius: 6px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; color: #334155;
+    }
+    .size-btn.active { border-color: var(--primary); background: #eef2ff; color: var(--primary); }
+    .draw-action-btn {
+      padding: 6px 12px; border-radius: 8px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; color: #334155;
+    }
+    .draw-action-btn:hover { background: #e2e8f0; }
+    .draw-canvas-wrap {
+      border: 2px dashed #94a3b8; border-radius: 12px; background: #fff;
+      overflow: hidden; display: flex; justify-content: center; align-items: center; padding: 8px;
+    }
+    #draw-canvas {
+      max-width: 100%; height: auto; display: block; cursor: crosshair;
+      touch-action: none; background: #fff; border-radius: 6px;
+    }
+    .review-item.draw { border-left: 5px solid #9333ea; background: #faf5ff; }
     .timer {
       font-weight: 700; color: #b91c1c; background: var(--danger-bg); border: 1px solid var(--danger-border);
       padding: 6px 14px; border-radius: 999px; font-size: 15px; font-variant-numeric: tabular-nums;
@@ -160,6 +191,7 @@
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span class="badge" id="active-level-badge">Nhân viên</span>
           <span class="badge badge-essay hidden" id="q-type-badge">Tự luận</span>
+          <span class="badge badge-draw hidden" id="q-draw-badge">Vẽ trên hình</span>
           <span id="progress" style="font-weight:600; color:var(--muted); font-size:14px;">Câu 1 / 10</span>
         </div>
         <span class="timer" id="timer">⏳ 15:00</span>
@@ -182,6 +214,33 @@
           <div style="font-size:12px; color:var(--muted); margin-top:2px;">Hỗ trợ Word, Excel, PDF, ảnh chụp (tối đa 10MB).</div>
           <input type="file" id="essay-file-input" onchange="handleEssayFileSelect(event)" />
           <div id="essay-file-name" style="margin-top:6px; font-size:13px; color:var(--primary); font-weight:600;"></div>
+        </div>
+      </div>
+
+            <!-- Khung vẽ trên hình (DRAW) -->
+      <div id="draw-box" class="draw-box hidden">
+        <div class="draw-toolbar">
+          <div class="draw-tools-group">
+            <span style="font-size:12px; font-weight:700; color:#475569;">Màu bút:</span>
+            <button type="button" class="color-dot active" style="background:#dc2626;" data-color="#dc2626" onclick="setDrawColor('#dc2626', this)" title="Đỏ"></button>
+            <button type="button" class="color-dot" style="background:#2563eb;" data-color="#2563eb" onclick="setDrawColor('#2563eb', this)" title="Xanh dương"></button>
+            <button type="button" class="color-dot" style="background:#0f172a;" data-color="#0f172a" onclick="setDrawColor('#0f172a', this)" title="Đen"></button>
+            <button type="button" class="color-dot" style="background:#16a34a;" data-color="#16a34a" onclick="setDrawColor('#16a34a', this)" title="Xanh lá"></button>
+            <span style="font-size:12px; font-weight:700; color:#475569; margin-left:6px;">Nét:</span>
+            <button type="button" class="size-btn" onclick="setDrawSize(2.5, this)">Mảnh</button>
+            <button type="button" class="size-btn active" onclick="setDrawSize(4.5, this)">Vừa</button>
+            <button type="button" class="size-btn" onclick="setDrawSize(8, this)">Đậm</button>
+          </div>
+          <div class="draw-tools-group">
+            <button type="button" class="draw-action-btn" onclick="undoDraw()">↩️ Hoàn tác</button>
+            <button type="button" class="draw-action-btn" onclick="clearDraw()">🗑️ Xóa vẽ lại</button>
+          </div>
+        </div>
+        <div class="draw-canvas-wrap">
+          <canvas id="draw-canvas" width="680" height="400"></canvas>
+        </div>
+        <div style="font-size:12px; color:var(--muted); margin-top:6px;">
+          💡 Dùng chuột hoặc ngón tay vẽ trực tiếp lên hình phía trên. Bài vẽ sẽ tự động lưu lại khi bạn chuyển câu hoặc nộp bài.
         </div>
       </div>
 
@@ -331,11 +390,19 @@
         const qText = String(r.Cau_Hoi || r.cau_hoi || "").trim();
         if (!qText) return;
         const rawType = String(r.Loai_Cau || r.loai_cau || "MC").trim().toUpperCase();
+        const isDraw = rawType === "DRAW" || rawType === "VE" || rawType === "VẼ" || rawType === "CANVAS";
         const isEssay = rawType === "ESSAY" || rawType === "TULUAN" || rawType === "TU_LUAN" || rawType === "FILE";
         const imgVal = String(r.Hinh_Anh || r.hinh_anh || "").trim();
         const explanation = String(r.Giai_Thich || r.giai_thich || "").trim();
 
-        if (isEssay) {
+        if (isDraw) {
+          parsed.push({
+            type: "DRAW",
+            question: qText,
+            image: resolveImageUrl(imgVal),
+            explanation: explanation
+          });
+        } else if (isEssay) {
           const allowUploadRaw = String(r.Cho_Phep_Upload || r.cho_phep_upload || "Co").trim().toLowerCase();
           const allowUpload = !["khong", "no", "false", "0"].includes(allowUploadRaw);
           parsed.push({
@@ -418,7 +485,7 @@
         if (incMc && !incEssay) {
           pool = bank.filter(q => q.type === "MC");
         } else if (!incMc && incEssay) {
-          pool = bank.filter(q => q.type === "ESSAY");
+          pool = bank.filter(q => q.type === "ESSAY" || q.type === "DRAW");
         }
         if (pool.length === 0) throw new Error("Không có câu hỏi nào phù hợp với loại đề (Trắc nghiệm / Tự luận) đã cấu hình!");
 
@@ -428,7 +495,7 @@
         }
         if (incMc && incEssay) {
           const mcPart = picked.filter(q => q.type === "MC");
-          const essayPart = picked.filter(q => q.type === "ESSAY");
+          const essayPart = picked.filter(q => q.type === "ESSAY" || q.type === "DRAW");
           picked = mcPart.concat(essayPart);
         }
 
@@ -441,7 +508,11 @@
           return q;
         });
 
-        userAnswers = activeQuestions.map(q => q.type === "MC" ? null : { text: "", file: null, fileName: "", fileUrl: "" });
+        userAnswers = activeQuestions.map(q => {
+          if (q.type === "MC") return null;
+          if (q.type === "DRAW") return { strokes: [], width: 680, height: 400, bgImage: null, dataUrl: "", fileName: "", fileUrl: "" };
+          return { text: "", file: null, fileName: "", fileUrl: "" };
+        });
         userInfo = {
           fullName: nameInput,
           department: document.getElementById("department").value.trim(),
@@ -495,6 +566,7 @@
       const q = activeQuestions[idx];
       const ans = userAnswers[idx];
       if (q.type === "MC") return ans !== null;
+      if (q.type === "DRAW") return ans.strokes && ans.strokes.length > 0;
       return (ans.text && ans.text.trim() !== "") || ans.file !== null;
     }
 
@@ -516,17 +588,20 @@
       document.getElementById("question-text").innerHTML = buildQuestionHtml(
         `Câu ${currentIdx + 1}: `,
         q.question,
-        q.image,
+        q.type === "DRAW" ? "" : q.image,
         "question-img"
       );
       document.getElementById("q-type-badge").classList.toggle("hidden", q.type !== "ESSAY");
+      document.getElementById("q-draw-badge").classList.toggle("hidden", q.type !== "DRAW");
 
       const optionsDiv = document.getElementById("options");
       const essayBox = document.getElementById("essay-box");
+      const drawBox = document.getElementById("draw-box");
 
       if (q.type === "MC") {
         optionsDiv.classList.remove("hidden");
         essayBox.classList.add("hidden");
+        drawBox.classList.add("hidden");
         const letters = ["A", "B", "C", "D"];
         optionsDiv.innerHTML = "";
         q.options.forEach((opt, idx) => {
@@ -539,8 +614,14 @@
           };
           optionsDiv.appendChild(btn);
         });
+      } else if (q.type === "DRAW") {
+        optionsDiv.classList.add("hidden");
+        essayBox.classList.add("hidden");
+        drawBox.classList.remove("hidden");
+        initDrawCanvasForCurrent();
       } else {
         optionsDiv.classList.add("hidden");
+        drawBox.classList.add("hidden");
         essayBox.classList.remove("hidden");
         const ans = userAnswers[currentIdx];
         document.getElementById("essay-input").value = ans.text || "";
@@ -599,6 +680,177 @@
         .replace(/[^a-zA-Z0-9._-]/g, "_");
     }
 
+    // ====== LOGIC BẢNG VẼ (DRAW CANVAS) ======
+    let drawColor = "#dc2626";
+    let drawSize = 4.5;
+    let isDrawing = false;
+    let currentStroke = null;
+    let canvasEventsBound = false;
+
+    function setDrawColor(color, btn) {
+      drawColor = color;
+      document.querySelectorAll(".color-dot").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function setDrawSize(size, btn) {
+      drawSize = size;
+      document.querySelectorAll(".size-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function initDrawCanvasForCurrent() {
+      const q = activeQuestions[currentIdx];
+      const ans = userAnswers[currentIdx];
+      const canvas = document.getElementById("draw-canvas");
+
+      if (!canvasEventsBound) {
+        bindCanvasEvents(canvas);
+        canvasEventsBound = true;
+      }
+
+      if (q.image) {
+        if (ans.bgImage && ans.bgImage.complete && ans.bgImage.naturalWidth > 0) {
+          canvas.width = ans.width;
+          canvas.height = ans.height;
+          redrawCanvas(canvas, ans);
+        } else {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => {
+            const maxW = 680;
+            const scale = img.naturalWidth > maxW ? (maxW / img.naturalWidth) : 1;
+            ans.width = Math.round(img.naturalWidth * scale);
+            ans.height = Math.round(img.naturalHeight * scale);
+            ans.bgImage = img;
+            canvas.width = ans.width;
+            canvas.height = ans.height;
+            redrawCanvas(canvas, ans);
+          };
+          img.onerror = () => {
+            ans.width = 680;
+            ans.height = 400;
+            ans.bgImage = null;
+            canvas.width = 680;
+            canvas.height = 400;
+            redrawCanvas(canvas, ans);
+          };
+          img.src = q.image;
+        }
+      } else {
+        ans.width = 680;
+        ans.height = 400;
+        ans.bgImage = null;
+        canvas.width = 680;
+        canvas.height = 400;
+        redrawCanvas(canvas, ans);
+      }
+    }
+
+    function redrawCanvas(canvas, ans) {
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (ans.bgImage && ans.bgImage.complete && ans.bgImage.naturalWidth > 0) {
+        ctx.drawImage(ans.bgImage, 0, 0, canvas.width, canvas.height);
+      }
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      (ans.strokes || []).forEach(st => {
+        if (!st.points || st.points.length === 0) return;
+        ctx.strokeStyle = st.color;
+        ctx.lineWidth = st.width;
+        ctx.beginPath();
+        ctx.moveTo(st.points[0].x, st.points[0].y);
+        for (let i = 1; i < st.points.length; i++) {
+          ctx.lineTo(st.points[i].x, st.points[i].y);
+        }
+        if (st.points.length === 1) {
+          ctx.lineTo(st.points[0].x + 0.1, st.points[0].y + 0.1);
+        }
+        ctx.stroke();
+      });
+    }
+
+    function getCanvasPoint(canvas, e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    function bindCanvasEvents(canvas) {
+      const start = (e) => {
+        if (activeQuestions[currentIdx]?.type !== "DRAW") return;
+        e.preventDefault();
+        isDrawing = true;
+        const pt = getCanvasPoint(canvas, e);
+        currentStroke = { color: drawColor, width: drawSize, points: [pt] };
+        userAnswers[currentIdx].strokes.push(currentStroke);
+        redrawCanvas(canvas, userAnswers[currentIdx]);
+        renderDots();
+      };
+      const move = (e) => {
+        if (!isDrawing || !currentStroke) return;
+        e.preventDefault();
+        const pt = getCanvasPoint(canvas, e);
+        currentStroke.points.push(pt);
+        redrawCanvas(canvas, userAnswers[currentIdx]);
+      };
+      const end = () => {
+        isDrawing = false;
+        currentStroke = null;
+      };
+      canvas.addEventListener("mousedown", start);
+      canvas.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", end);
+      canvas.addEventListener("touchstart", start, { passive: false });
+      canvas.addEventListener("touchmove", move, { passive: false });
+      window.addEventListener("touchend", end);
+    }
+
+    function undoDraw() {
+      const ans = userAnswers[currentIdx];
+      if (!ans || !ans.strokes || ans.strokes.length === 0) return;
+      ans.strokes.pop();
+      redrawCanvas(document.getElementById("draw-canvas"), ans);
+      renderDots();
+    }
+
+    function clearDraw() {
+      const ans = userAnswers[currentIdx];
+      if (!ans) return;
+      ans.strokes = [];
+      redrawCanvas(document.getElementById("draw-canvas"), ans);
+      renderDots();
+    }
+
+    function renderDrawAnswerToDataUrl(ans) {
+      const off = document.createElement("canvas");
+      off.width = ans.width || 680;
+      off.height = ans.height || 400;
+      redrawCanvas(off, ans);
+      try {
+        return off.toDataURL("image/png");
+      } catch (e) {
+        console.error("Canvas export error:", e);
+        return "";
+      }
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const arr = dataUrl.split(",");
+      const mime = arr[0].match(/:(.*?);/)[1];
+      const bstr = atob(arr[1]);
+      let n = bstr.length;
+      const u8 = new Uint8Array(n);
+      while (n--) u8[n] = bstr.charCodeAt(n);
+      return new Blob([u8], { type: mime });
+    }
+
     async function submitQuiz(isAutoSubmit = false) {
       if (isSubmitted) return;
       isSubmitted = true;
@@ -632,6 +884,21 @@
           } catch (e) {
             console.error("Upload essay file error:", e);
           }
+        } else if (q.type === "DRAW" && ans.strokes && ans.strokes.length > 0) {
+          try {
+            ans.dataUrl = renderDrawAnswerToDataUrl(ans);
+            if (ans.dataUrl) {
+              const blob = dataUrlToBlob(ans.dataUrl);
+              const safeName = `${Date.now()}_${sanitizeFilename(userInfo.fullName)}_cau${i + 1}_draw.png`;
+              ans.fileName = safeName;
+              const { error: upErr } = await sb.storage.from("exam-submissions").upload(safeName, blob, { contentType: "image/png" });
+              if (!upErr) {
+                ans.fileUrl = `${SUPABASE_URL}/storage/v1/object/public/exam-submissions/${encodeURIComponent(safeName)}`;
+              }
+            }
+          } catch (e) {
+            console.error("Upload draw image error:", e);
+          }
         }
       }
 
@@ -651,6 +918,18 @@
             chosen: userAnswers[idx] !== null ? q.options[userAnswers[idx]] : "Bỏ trống",
             correctAnswer: q.options[q.correct],
             isCorrect: isCorrect,
+            explanation: q.explanation
+          };
+        } else if (q.type === "DRAW") {
+          essayCount++;
+          const ans = userAnswers[idx];
+          return {
+            type: "DRAW",
+            question: q.question,
+            image: q.image || "",
+            fileName: ans.fileName || "",
+            fileUrl: ans.fileUrl || "",
+            hasDrawing: !!(ans.strokes && ans.strokes.length > 0),
             explanation: q.explanation
           };
         } else {
@@ -682,10 +961,13 @@
         reviewList.innerHTML = "";
         details.forEach((item, idx) => {
           const div = document.createElement("div");
+          const prefixLabel = item.type === "DRAW"
+            ? `Câu ${idx + 1} (Vẽ trên hình): `
+            : (item.type === "ESSAY" ? `Câu ${idx + 1} (Tự luận): ` : `Câu ${idx + 1}: `);
           const qHtml = buildQuestionHtml(
-            item.type === "ESSAY" ? `Câu ${idx + 1} (Tự luận): ` : `Câu ${idx + 1}: `,
+            prefixLabel,
             item.question,
-            item.image,
+            item.type === "DRAW" ? "" : item.image,
             "review-img"
           );
           if (item.type === "MC") {
@@ -695,6 +977,14 @@
               <div class="review-ans">Bạn chọn: <span class="${item.isCorrect ? "text-success" : "text-danger"}">${escapeHtml(item.chosen)} ${item.isCorrect ? "✓" : "✗"}</span></div>
               ${!item.isCorrect ? `<div class="review-ans">Đáp án đúng: <span class="text-success">${escapeHtml(item.correctAnswer)}</span></div>` : ""}
               ${item.explanation ? `<div class="explanation"><strong>Giải thích:</strong> ${escapeHtml(item.explanation)}</div>` : ""}
+            `;
+          } else if (item.type === "DRAW") {
+            div.className = "review-item draw";
+            const previewSrc = userAnswers[idx]?.dataUrl || item.fileUrl || "";
+            div.innerHTML = `
+              <div class="review-q">${qHtml}</div>
+              <div class="review-ans"><strong>Bài vẽ của bạn:</strong> ${previewSrc ? `<br><img src="${escapeHtml(previewSrc)}" class="review-img" alt="Bài vẽ của thí sinh" />` : "<em>(Chưa vẽ)</em>"}</div>
+              ${item.explanation ? `<div class="explanation"><strong>Gợi ý đáp án:</strong> ${escapeHtml(item.explanation)}</div>` : ""}
             `;
           } else {
             div.className = "review-item essay";
