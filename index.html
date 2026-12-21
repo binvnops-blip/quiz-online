@@ -120,6 +120,8 @@
     .question-text { font-size: 17px; font-weight: 600; margin-bottom: 16px; line-height: 1.6; white-space: pre-line; color: #0f172a; }
     .question-img { max-width: 100%; max-height: 400px; border-radius: 10px; border: 1px solid var(--border); margin: 12px 0; display: block; object-fit: contain; background: #fff; }
     .review-img { max-width: 100%; max-height: 260px; border-radius: 8px; border: 1px solid var(--border); margin: 8px 0; display: block; object-fit: contain; }
+    .option-img { max-width: 100%; max-height: 200px; border-radius: 8px; border: 1px solid var(--border); margin-top: 8px; display: block; object-fit: contain; background: #fff; }
+    .review-inline-img { max-width: 100%; max-height: 260px; border-radius: 8px; border: 1px solid var(--border); margin: 8px 0; display: block; object-fit: contain; background: #fff; }
     .options { display: grid; gap: 10px; margin-bottom: 22px; }
     .option-btn {
       text-align: left; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 10px;
@@ -317,6 +319,25 @@
       }
       const cleanedText = escapeHtml(questionText.replace(tagRegex, "").trim());
       return safePrefix + cleanedText + safeImgTag;
+    }
+    // Dựng nội dung có hỗ trợ chèn ảnh trực tiếp bằng thẻ [HINH:ten_file.png]
+    function renderRichText(text, imgClass) {
+      const raw = String(text || "");
+      const regex = /\[H[IÌÍỈĨỊ]NH\s*:\s*([^\]]+)\]/gi;
+      let result = "";
+      let lastIdx = 0;
+      let match;
+      while ((match = regex.exec(raw)) !== null) {
+        result += escapeHtml(raw.slice(lastIdx, match.index));
+        const fname = match[1].trim();
+        if (fname) {
+          const url = resolveImageUrl(fname);
+          result += `<img src="${escapeHtml(url)}" class="${imgClass}" alt="${escapeHtml(fname)}" />`;
+        }
+        lastIdx = regex.lastIndex;
+      }
+      result += escapeHtml(raw.slice(lastIdx));
+      return result;
     }
 
     function formatDurationVi(totalSec) {
@@ -607,7 +628,7 @@
         q.options.forEach((opt, idx) => {
           const btn = document.createElement("button");
           btn.className = "option-btn" + (userAnswers[currentIdx] === idx ? " selected" : "");
-          btn.textContent = `${letters[idx]}. ${opt}`;
+          btn.innerHTML = `<strong>${letters[idx]}.</strong> ${renderRichText(opt, "option-img")}`;
           btn.onclick = () => {
             userAnswers[currentIdx] = idx;
             renderQuestion();
@@ -974,9 +995,9 @@
             div.className = "review-item " + (item.isCorrect ? "correct" : "wrong");
             div.innerHTML = `
               <div class="review-q">${qHtml}</div>
-              <div class="review-ans">Bạn chọn: <span class="${item.isCorrect ? "text-success" : "text-danger"}">${escapeHtml(item.chosen)} ${item.isCorrect ? "✓" : "✗"}</span></div>
-              ${!item.isCorrect ? `<div class="review-ans">Đáp án đúng: <span class="text-success">${escapeHtml(item.correctAnswer)}</span></div>` : ""}
-              ${item.explanation ? `<div class="explanation"><strong>Giải thích:</strong> ${escapeHtml(item.explanation)}</div>` : ""}
+              <div class="review-ans">Bạn chọn: <span class="${item.isCorrect ? "text-success" : "text-danger"}">${renderRichText(item.chosen, "review-inline-img")} ${item.isCorrect ? "✓" : "✗"}</span></div>
+              ${!item.isCorrect ? `<div class="review-ans">Đáp án đúng: <span class="text-success">${renderRichText(item.correctAnswer, "review-inline-img")}</span></div>` : ""}
+              ${item.explanation ? `<div class="explanation"><strong>Giải thích:</strong> ${renderRichText(item.explanation, "review-inline-img")}</div>` : ""}
             `;
           } else if (item.type === "DRAW") {
             div.className = "review-item draw";
@@ -984,7 +1005,7 @@
             div.innerHTML = `
               <div class="review-q">${qHtml}</div>
               <div class="review-ans"><strong>Bài vẽ của bạn:</strong> ${previewSrc ? `<br><img src="${escapeHtml(previewSrc)}" class="review-img" alt="Bài vẽ của thí sinh" />` : "<em>(Chưa vẽ)</em>"}</div>
-              ${item.explanation ? `<div class="explanation"><strong>Gợi ý đáp án:</strong> ${escapeHtml(item.explanation)}</div>` : ""}
+              ${item.explanation ? `<div class="explanation"><strong>Gợi ý đáp án:</strong> ${renderRichText(item.explanation, "review-inline-img")}</div>` : ""}
             `;
           } else {
             div.className = "review-item essay";
@@ -992,7 +1013,7 @@
               <div class="review-q">${qHtml}</div>
               <div class="review-ans"><strong>Bài làm:</strong> ${item.essayText ? escapeHtml(item.essayText).replace(/\n/g, "<br>") : "<em>(Không nhập chữ)</em>"}</div>
               ${item.fileName ? `<div class="review-ans"><strong>File đính kèm:</strong> ${item.fileUrl ? `<a href="${escapeHtml(item.fileUrl)}" target="_blank">${escapeHtml(item.fileName)}</a>` : escapeHtml(item.fileName)}</div>` : ""}
-              ${item.explanation ? `<div class="explanation"><strong>Gợi ý đáp án:</strong> ${escapeHtml(item.explanation)}</div>` : ""}
+              ${item.explanation ? `<div class="explanation"><strong>Gợi ý đáp án:</strong> ${renderRichText(item.explanation, "review-inline-img")}</div>` : ""}
             `;
           }
           reviewList.appendChild(div);
