@@ -412,9 +412,24 @@
 
         if (bank.length === 0) throw new Error("File đề thi không có câu hỏi nào!");
 
-        let picked = shuffle(bank);
+        const incMc = !!selectedConfig.include_mc;
+        const incEssay = !!selectedConfig.include_essay;
+        let pool = bank;
+        if (incMc && !incEssay) {
+          pool = bank.filter(q => q.type === "MC");
+        } else if (!incMc && incEssay) {
+          pool = bank.filter(q => q.type === "ESSAY");
+        }
+        if (pool.length === 0) throw new Error("Không có câu hỏi nào phù hợp với loại đề (Trắc nghiệm / Tự luận) đã cấu hình!");
+
+        let picked = shuffle(pool);
         if (selectedConfig.num_questions > 0 && selectedConfig.num_questions < picked.length) {
           picked = picked.slice(0, selectedConfig.num_questions);
+        }
+        if (incMc && incEssay) {
+          const mcPart = picked.filter(q => q.type === "MC");
+          const essayPart = picked.filter(q => q.type === "ESSAY");
+          picked = mcPart.concat(essayPart);
         }
 
         activeQuestions = picked.map(q => {
