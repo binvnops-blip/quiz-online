@@ -66,7 +66,19 @@
     }
     .badge { font-size: 12px; font-weight: 700; color: var(--primary); background: #eef2ff; padding: 5px 11px; border-radius: 999px; }
     .badge-essay { color: #0369a1; background: #e0f2fe; }
-    .timer { font-weight: 700; color: var(--danger); background: var(--danger-bg); padding: 6px 12px; border-radius: 999px; font-size: 14px; }
+    .timer {
+      font-weight: 700; color: #b91c1c; background: var(--danger-bg); border: 1px solid var(--danger-border);
+      padding: 6px 14px; border-radius: 999px; font-size: 15px; font-variant-numeric: tabular-nums;
+      transition: 0.2s;
+    }
+    .timer.urgent {
+      background: #dc2626; color: #ffffff; border-color: #dc2626;
+      animation: pulse-timer 1s infinite;
+    }
+    @keyframes pulse-timer {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
     .q-nav-dots { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
     .dot {
       width: 32px; height: 32px; border-radius: 8px; border: 1.5px solid var(--border);
@@ -74,8 +86,9 @@
     }
     .dot.answered { background: #e0e7ff; border-color: var(--primary); color: var(--primary); }
     .dot.current { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .question-text { font-size: 18px; font-weight: 600; margin-bottom: 14px; line-height: 1.55; white-space: pre-line; }
-    .question-img { max-width: 100%; max-height: 360px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 16px; display: block; object-fit: contain; }
+    .question-text { font-size: 17px; font-weight: 600; margin-bottom: 16px; line-height: 1.6; white-space: pre-line; color: #0f172a; }
+    .question-img { max-width: 100%; max-height: 400px; border-radius: 10px; border: 1px solid var(--border); margin: 12px 0; display: block; object-fit: contain; background: #fff; }
+    .review-img { max-width: 100%; max-height: 260px; border-radius: 8px; border: 1px solid var(--border); margin: 8px 0; display: block; object-fit: contain; }
     .options { display: grid; gap: 10px; margin-bottom: 22px; }
     .option-btn {
       text-align: left; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 10px;
@@ -91,16 +104,17 @@
     .nav-btns { display: flex; gap: 12px; margin-top: 16px; }
     .score-box { text-align: center; padding: 24px; background: var(--success-bg); border: 1px solid var(--success-border); border-radius: 12px; margin-bottom: 16px; }
     .score-number { font-size: 40px; font-weight: 800; color: var(--success); }
+    .time-summary { margin-top: 8px; font-size: 14px; color: #334155; font-weight: 600; }
     .status-msg { text-align: center; font-size: 14px; color: var(--muted); margin-bottom: 16px; font-weight: 500; }
     .alert-box { padding: 12px 14px; border-radius: 10px; font-size: 14px; margin-bottom: 16px; }
-    .alert-danger { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger); }
+    .alert-danger { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger); font-weight: 600; }
     .alert-info { background: var(--info-bg); border: 1px solid var(--info-border); color: #1e40af; }
     .review-title { font-size: 18px; font-weight: 700; margin: 24px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
     .review-item { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
     .review-item.correct { border-left: 5px solid var(--success); background: #f8fafc; }
     .review-item.wrong { border-left: 5px solid var(--danger); background: #fffdfd; }
     .review-item.essay { border-left: 5px solid #0284c7; background: #f8fafc; }
-    .review-q { font-weight: 600; margin-bottom: 8px; line-height: 1.45; white-space: pre-line; }
+    .review-q { font-weight: 600; margin-bottom: 8px; line-height: 1.5; white-space: pre-line; }
     .review-ans { font-size: 14px; margin: 4px 0; }
     .text-success { color: var(--success); font-weight: 600; }
     .text-danger { color: var(--danger); font-weight: 600; }
@@ -113,7 +127,7 @@
     <!-- MÀN HÌNH BẮT ĐẦU -->
     <div id="start-screen">
       <h1>Cổng Kiểm Tra Đánh Giá Năng Lực</h1>
-      <p class="subtitle">Chọn đúng cấp độ bài kiểm tra được phân công. Hệ thống sẽ tự động xáo trộn câu hỏi và đáp án cho từng lượt thi.</p>
+      <p class="subtitle">Chọn đúng cấp độ bài kiểm tra được phân công. Hệ thống sẽ tự động đếm ngược thời gian ngay khi bạn bấm Bắt đầu và tự nộp bài khi hết giờ.</p>
 
       <div id="load-alert" class="alert-box alert-info">Đang tải cấu hình đề thi từ hệ thống...</div>
 
@@ -148,13 +162,13 @@
           <span class="badge badge-essay hidden" id="q-type-badge">Tự luận</span>
           <span id="progress" style="font-weight:600; color:var(--muted); font-size:14px;">Câu 1 / 10</span>
         </div>
-        <span class="timer" id="timer">15:00</span>
+        <span class="timer" id="timer">⏳ 15:00</span>
       </div>
 
       <div class="q-nav-dots" id="q-nav-dots"></div>
 
+      <!-- Nội dung câu hỏi (tự động chèn ảnh vào đúng vị trí thẻ [HINH] nếu có) -->
       <div class="question-text" id="question-text"></div>
-      <img id="question-img" class="question-img hidden" alt="Hình minh họa câu hỏi" />
 
       <!-- Khung trắc nghiệm -->
       <div class="options" id="options"></div>
@@ -181,9 +195,13 @@
     <div id="result-screen" class="hidden">
       <h1 style="text-align:center;">Hoàn thành bài kiểm tra!</h1>
       <p class="subtitle" style="text-align:center;" id="result-user"></p>
+      <div id="auto-submit-banner" class="alert-box alert-danger hidden" style="text-align:center;">
+        ⏰ Đã hết thời gian làm bài! Hệ thống đã tự động nộp bài và ghi nhận kết quả của bạn.
+      </div>
       <div class="score-box">
         <div style="font-size:14px; color:var(--muted); margin-bottom:4px;" id="score-label">Điểm trắc nghiệm của bạn</div>
         <div class="score-number" id="score-display">0 / 0</div>
+        <div class="time-summary" id="time-spent-display"></div>
         <div id="essay-note" class="hidden" style="margin-top:8px; font-size:13px; color:#0369a1; font-weight:600;"></div>
       </div>
       <div class="status-msg" id="save-status">Đang đồng bộ kết quả và file bài làm...</div>
@@ -208,11 +226,46 @@
     let activeQuestions = [];
     let userAnswers = [];
     let currentIdx = 0;
+    let durationSeconds = 15 * 60;
     let timeLeft = 15 * 60;
     let timerInterval = null;
     let startTime = null;
+    let endTime = null;
+    let isSubmitted = false;
     let userInfo = { fullName: "", department: "", levelName: "", examFile: "" };
     let lastSubmittedPayload = null;
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Dựng nội dung câu hỏi có hỗ trợ chèn hình đúng vị trí thẻ [HINH]
+    function buildQuestionHtml(prefixText, questionText, imageUrl, imgClass) {
+      const tagRegex = /\[H[IÌÍỈĨỊ]NH\]/gi;
+      const safePrefix = escapeHtml(prefixText);
+      const safeImgTag = imageUrl
+        ? `<img src="${escapeHtml(imageUrl)}" class="${imgClass}" alt="Hình minh họa câu hỏi" />`
+        : "";
+
+      if (imageUrl && tagRegex.test(questionText)) {
+        const parts = questionText.split(tagRegex).map(p => escapeHtml(p));
+        return safePrefix + parts.join(safeImgTag);
+      }
+      const cleanedText = escapeHtml(questionText.replace(tagRegex, "").trim());
+      return safePrefix + cleanedText + safeImgTag;
+    }
+
+    function formatDurationVi(totalSec) {
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      if (m > 0) return `${m} phút ${String(s).padStart(2, "0")} giây`;
+      return `${s} giây`;
+    }
 
     async function initApp() {
       const alertEl = document.getElementById("load-alert");
@@ -242,7 +295,7 @@
         const card = document.createElement("div");
         card.className = "level-card" + (isReady ? "" : " disabled");
         card.innerHTML = `
-          <div class="level-title">${cfg.level_name}</div>
+          <div class="level-title">${escapeHtml(cfg.level_name)}</div>
           <div class="level-meta">${isReady ? `${cfg.duration_minutes} phút` + (cfg.num_questions > 0 ? ` • ${cfg.num_questions} câu` : " • Toàn bộ đề") : "Chưa mở đề"}</div>
           ${cfg.access_pin && isReady ? `<div class="level-meta" style="color:var(--primary); margin-top:2px;">🔒 Yêu cầu PIN</div>` : ""}
         `;
@@ -380,7 +433,10 @@
           levelName: selectedConfig.level_name,
           examFile: selectedConfig.excel_file
         };
-        timeLeft = (selectedConfig.duration_minutes || 15) * 60;
+
+        isSubmitted = false;
+        durationSeconds = Math.max(1, parseInt(selectedConfig.duration_minutes || 15, 10)) * 60;
+        timeLeft = durationSeconds;
         currentIdx = 0;
 
         document.getElementById("active-level-badge").textContent = userInfo.levelName;
@@ -388,6 +444,7 @@
         document.getElementById("quiz-screen").classList.remove("hidden");
 
         startTime = Date.now();
+        endTime = startTime + durationSeconds * 1000;
         renderQuestion();
         startTimer();
       } catch (err) {
@@ -398,22 +455,25 @@
     }
 
     function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
       updateTimerDisplay();
       timerInterval = setInterval(() => {
-        timeLeft--;
+        const remaining = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+        timeLeft = remaining;
         updateTimerDisplay();
-        if (timeLeft <= 0) {
+        if (remaining <= 0) {
           clearInterval(timerInterval);
-          alert("Đã hết thời gian làm bài! Hệ thống sẽ tự động nộp bài.");
-          submitQuiz();
+          submitQuiz(true);
         }
-      }, 1000);
+      }, 500);
     }
 
     function updateTimerDisplay() {
       const m = String(Math.floor(timeLeft / 60)).padStart(2, "0");
       const s = String(timeLeft % 60).padStart(2, "0");
-      document.getElementById("timer").textContent = `${m}:${s}`;
+      const timerEl = document.getElementById("timer");
+      timerEl.textContent = `⏳ ${m}:${s}`;
+      timerEl.classList.toggle("urgent", timeLeft <= 60 && timeLeft > 0);
     }
 
     function isQuestionAnswered(idx) {
@@ -438,17 +498,13 @@
     function renderQuestion() {
       const q = activeQuestions[currentIdx];
       document.getElementById("progress").textContent = `Câu ${currentIdx + 1} / ${activeQuestions.length}`;
-      document.getElementById("question-text").textContent = `Câu ${currentIdx + 1}: ${q.question}`;
+      document.getElementById("question-text").innerHTML = buildQuestionHtml(
+        `Câu ${currentIdx + 1}: `,
+        q.question,
+        q.image,
+        "question-img"
+      );
       document.getElementById("q-type-badge").classList.toggle("hidden", q.type !== "ESSAY");
-
-      const imgEl = document.getElementById("question-img");
-      if (q.image) {
-        imgEl.src = q.image;
-        imgEl.classList.remove("hidden");
-      } else {
-        imgEl.classList.add("hidden");
-        imgEl.src = "";
-      }
 
       const optionsDiv = document.getElementById("options");
       const essayBox = document.getElementById("essay-box");
@@ -517,7 +573,7 @@
         const msg = unanswered > 0
           ? `Bạn còn ${unanswered} câu chưa trả lời. Bạn vẫn chắc chắn muốn nộp bài chứ?`
           : "Bạn chắc chắn muốn nộp bài chứ?";
-        if (confirm(msg)) submitQuiz();
+        if (confirm(msg)) submitQuiz(false);
       }
     }
 
@@ -528,14 +584,22 @@
         .replace(/[^a-zA-Z0-9._-]/g, "_");
     }
 
-    async function submitQuiz() {
+    async function submitQuiz(isAutoSubmit = false) {
+      if (isSubmitted) return;
+      isSubmitted = true;
       clearInterval(timerInterval);
-      const timeSpent = Math.round((Date.now() - startTime) / 1000);
+
+      const rawSpent = Math.round((Date.now() - startTime) / 1000);
+      const timeSpent = isAutoSubmit ? durationSeconds : Math.min(durationSeconds, Math.max(1, rawSpent));
 
       document.getElementById("quiz-screen").classList.add("hidden");
       document.getElementById("result-screen").classList.remove("hidden");
+      document.getElementById("auto-submit-banner").classList.toggle("hidden", !isAutoSubmit);
       document.getElementById("result-user").textContent =
         `${userInfo.fullName}${userInfo.department ? " - " + userInfo.department : ""} | ${userInfo.levelName}`;
+      document.getElementById("time-spent-display").textContent =
+        `⏱️ Thời gian làm bài: ${formatDurationVi(timeSpent)} / ${Math.round(durationSeconds / 60)} phút` +
+        (isAutoSubmit ? " (Hết giờ — Tự động nộp)" : " (Nộp sớm)");
 
       const statusEl = document.getElementById("save-status");
       statusEl.textContent = "Đang xử lý và lưu bài làm...";
@@ -568,6 +632,7 @@
           return {
             type: "MC",
             question: q.question,
+            image: q.image || "",
             chosen: userAnswers[idx] !== null ? q.options[userAnswers[idx]] : "Bỏ trống",
             correctAnswer: q.options[q.correct],
             isCorrect: isCorrect,
@@ -579,6 +644,7 @@
           return {
             type: "ESSAY",
             question: q.question,
+            image: q.image || "",
             essayText: ans.text || "",
             fileName: ans.fileName || "",
             fileUrl: ans.fileUrl || "",
@@ -601,21 +667,27 @@
         reviewList.innerHTML = "";
         details.forEach((item, idx) => {
           const div = document.createElement("div");
+          const qHtml = buildQuestionHtml(
+            item.type === "ESSAY" ? `Câu ${idx + 1} (Tự luận): ` : `Câu ${idx + 1}: `,
+            item.question,
+            item.image,
+            "review-img"
+          );
           if (item.type === "MC") {
             div.className = "review-item " + (item.isCorrect ? "correct" : "wrong");
             div.innerHTML = `
-              <div class="review-q">Câu ${idx + 1}: ${item.question}</div>
-              <div class="review-ans">Bạn chọn: <span class="${item.isCorrect ? "text-success" : "text-danger"}">${item.chosen} ${item.isCorrect ? "✓" : "✗"}</span></div>
-              ${!item.isCorrect ? `<div class="review-ans">Đáp án đúng: <span class="text-success">${item.correctAnswer}</span></div>` : ""}
-              ${item.explanation ? `<div class="explanation"><strong>Giải thích:</strong> ${item.explanation}</div>` : ""}
+              <div class="review-q">${qHtml}</div>
+              <div class="review-ans">Bạn chọn: <span class="${item.isCorrect ? "text-success" : "text-danger"}">${escapeHtml(item.chosen)} ${item.isCorrect ? "✓" : "✗"}</span></div>
+              ${!item.isCorrect ? `<div class="review-ans">Đáp án đúng: <span class="text-success">${escapeHtml(item.correctAnswer)}</span></div>` : ""}
+              ${item.explanation ? `<div class="explanation"><strong>Giải thích:</strong> ${escapeHtml(item.explanation)}</div>` : ""}
             `;
           } else {
             div.className = "review-item essay";
             div.innerHTML = `
-              <div class="review-q">Câu ${idx + 1} (Tự luận): ${item.question}</div>
-              <div class="review-ans"><strong>Bài làm:</strong> ${item.essayText ? item.essayText.replace(/\n/g, "<br>") : "<em>(Không nhập chữ)</em>"}</div>
-              ${item.fileName ? `<div class="review-ans"><strong>File đính kèm:</strong> ${item.fileUrl ? `<a href="${item.fileUrl}" target="_blank">${item.fileName}</a>` : item.fileName}</div>` : ""}
-              ${item.explanation ? `<div class="explanation"><strong>Gợi ý đáp án:</strong> ${item.explanation}</div>` : ""}
+              <div class="review-q">${qHtml}</div>
+              <div class="review-ans"><strong>Bài làm:</strong> ${item.essayText ? escapeHtml(item.essayText).replace(/\n/g, "<br>") : "<em>(Không nhập chữ)</em>"}</div>
+              ${item.fileName ? `<div class="review-ans"><strong>File đính kèm:</strong> ${item.fileUrl ? `<a href="${escapeHtml(item.fileUrl)}" target="_blank">${escapeHtml(item.fileName)}</a>` : escapeHtml(item.fileName)}</div>` : ""}
+              ${item.explanation ? `<div class="explanation"><strong>Gợi ý đáp án:</strong> ${escapeHtml(item.explanation)}</div>` : ""}
             `;
           }
           reviewList.appendChild(div);
