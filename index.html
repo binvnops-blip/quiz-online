@@ -152,6 +152,25 @@
     .text-success { color: var(--success); font-weight: 600; }
     .text-danger { color: var(--danger); font-weight: 600; }
     .explanation { margin-top: 10px; padding: 10px 12px; background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 8px; font-size: 14px; color: #78350f; line-height: 1.55; white-space: pre-line; }
+        .no-select {
+      -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none;
+    }
+    .no-select input, .no-select textarea {
+      -webkit-user-select: text; -moz-user-select: text; -ms-user-select: text; user-select: text;
+    }
+        .tab-counter-badge {
+      font-weight: 700; font-size: 13.5px; padding: 6px 12px; border-radius: 999px;
+      background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;
+      font-variant-numeric: tabular-nums; transition: 0.2s;
+    }
+    .tab-counter-badge.warn {
+      background: #fef2f2; color: #dc2626; border-color: #fca5a5;
+    }
+    .tab-warn-banner {
+      background: #fef2f2; border: 1.5px solid #fca5a5; color: #b91c1c;
+      padding: 10px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+      margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -188,7 +207,7 @@
     </div>
 
     <!-- MÀN HÌNH LÀM BÀI -->
-    <div id="quiz-screen" class="hidden">
+    <div id="quiz-screen" class="hidden no-select">
       <div class="top-bar">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span class="badge" id="active-level-badge">Nhân viên</span>
@@ -196,9 +215,13 @@
           <span class="badge badge-draw hidden" id="q-draw-badge">Vẽ trên hình</span>
           <span id="progress" style="font-weight:600; color:var(--muted); font-size:14px;">Câu 1 / 10</span>
         </div>
-        <span class="timer" id="timer">⏳ 15:00</span>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="tab-counter-badge" id="tab-counter-badge" title="Hệ thống tự động ghi nhận số lần rời khỏi màn hình thi">👁️ Rời tab: 0</span>
+          <span class="timer" id="timer">⏳ 15:00</span>
+        </div>
       </div>
 
+      <div id="tab-warn-banner" class="tab-warn-banner hidden"><span id="tab-warn-text"></span></div>
       <div class="q-nav-dots" id="q-nav-dots"></div>
 
       <!-- Nội dung câu hỏi (tự động chèn ảnh vào đúng vị trí thẻ [HINH] nếu có) -->
@@ -263,6 +286,7 @@
         <div style="font-size:14px; color:var(--muted); margin-bottom:4px;" id="score-label">Điểm trắc nghiệm của bạn</div>
         <div class="score-number" id="score-display">0 / 0</div>
         <div class="time-summary" id="time-spent-display"></div>
+        <div id="tab-switch-summary" class="hidden" style="margin-top:6px; font-size:13.5px; font-weight:700; color:var(--danger);"></div>
         <div id="essay-note" class="hidden" style="margin-top:8px; font-size:13px; color:#0369a1; font-weight:600;"></div>
       </div>
       <div class="status-msg" id="save-status">Đang đồng bộ kết quả và file bài làm...</div>
@@ -293,6 +317,9 @@
     let startTime = null;
     let endTime = null;
     let isSubmitted = false;
+    let isExamActive = false;
+    let tabSwitchCount = 0;
+    let lastSwitchAt = 0;
     let userInfo = { fullName: "", department: "", levelName: "", examFile: "" };
     let lastSubmittedPayload = null;
 
@@ -542,6 +569,11 @@
         };
 
         isSubmitted = false;
+        isExamActive = true;
+        tabSwitchCount = 0;
+        lastSwitchAt = 0;
+        document.getElementById("tab-warn-banner").classList.add("hidden");
+        updateTabCounterBadge();
         durationSeconds = Math.max(1, parseInt(selectedConfig.duration_minutes || 15, 10)) * 60;
         timeLeft = durationSeconds;
         currentIdx = 0;
@@ -875,6 +907,7 @@
     async function submitQuiz(isAutoSubmit = false) {
       if (isSubmitted) return;
       isSubmitted = true;
+      isExamActive = false;
       clearInterval(timerInterval);
 
       const rawSpent = Math.round((Date.now() - startTime) / 1000);
@@ -888,6 +921,13 @@
       document.getElementById("time-spent-display").textContent =
         `⏱️ Thời gian làm bài: ${formatDurationVi(timeSpent)} / ${Math.round(durationSeconds / 60)} phút` +
         (isAutoSubmit ? " (Hết giờ — Tự động nộp)" : " (Nộp sớm)");
+      const tabSumEl = document.getElementById("tab-switch-summary");
+      if (tabSwitchCount > 0) {
+        tabSumEl.textContent = `⚠️ Số lần rời khỏi màn hình thi: ${tabSwitchCount} lần`;
+        tabSumEl.classList.remove("hidden");
+      } else {
+        tabSumEl.classList.add("hidden");
+      }
 
       const statusEl = document.getElementById("save-status");
       statusEl.textContent = "Đang xử lý và lưu bài làm...";
@@ -1033,7 +1073,7 @@
         mc_total: mcTotal,
         essay_count: essayCount,
         time_spent_seconds: timeSpent,
-        answers_detail: details
+        answers_detail: details.concat([{ type: "META", tabSwitches: tabSwitchCount }])
       };
 
       try {
@@ -1059,6 +1099,74 @@
       a.click();
       URL.revokeObjectURL(url);
     }
+
+
+    // ====== CHỐNG COPY & PHÁT HIỆN RỜI MÀN HÌNH THI ======
+    function updateTabCounterBadge() {
+      const el = document.getElementById("tab-counter-badge");
+      if (!el) return;
+      if (tabSwitchCount > 0) {
+        el.textContent = `⚠️ Rời tab: ${tabSwitchCount}`;
+        el.classList.add("warn");
+      } else {
+        el.textContent = "👁️ Rời tab: 0";
+        el.classList.remove("warn");
+      }
+    }
+
+    function recordTabSwitch() {
+      if (!isExamActive || isSubmitted) return;
+      const now = Date.now();
+      if (now - lastSwitchAt < 1500) return; // chống đếm trùng blur + visibilitychange
+      lastSwitchAt = now;
+      tabSwitchCount++;
+      updateTabCounterBadge();
+      const banner = document.getElementById("tab-warn-banner");
+      const txt = document.getElementById("tab-warn-text");
+      txt.textContent = `⚠️ Cảnh báo: Hệ thống phát hiện bạn vừa rời khỏi màn hình thi (Lần ${tabSwitchCount}). Số lần rời màn hình sẽ được ghi nhận vào kết quả bài nộp!`;
+      banner.classList.remove("hidden");
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) recordTabSwitch();
+    });
+
+    window.addEventListener("blur", () => {
+      recordTabSwitch();
+    });
+
+    document.addEventListener("contextmenu", (e) => {
+      if (isExamActive && !isSubmitted) e.preventDefault();
+    });
+
+    document.addEventListener("copy", (e) => {
+      if (!isExamActive || isSubmitted) return;
+      const tag = (e.target && e.target.tagName || "").toUpperCase();
+      if (tag !== "INPUT" && tag !== "TEXTAREA") e.preventDefault();
+    });
+
+    document.addEventListener("cut", (e) => {
+      if (!isExamActive || isSubmitted) return;
+      const tag = (e.target && e.target.tagName || "").toUpperCase();
+      if (tag !== "INPUT" && tag !== "TEXTAREA") e.preventDefault();
+    });
+
+    document.addEventListener("dragstart", (e) => {
+      if (isExamActive && !isSubmitted) e.preventDefault();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!isExamActive || isSubmitted) return;
+      const tag = (e.target && e.target.tagName || "").toUpperCase();
+      const isInput = tag === "INPUT" || tag === "TEXTAREA";
+      const key = (e.key || "").toLowerCase();
+      if (e.key === "F12") { e.preventDefault(); return; }
+      if (e.ctrlKey || e.metaKey) {
+        if (key === "u" || key === "s" || key === "p") { e.preventDefault(); return; }
+        if (e.shiftKey && (key === "i" || key === "j" || key === "c")) { e.preventDefault(); return; }
+        if (!isInput && (key === "c" || key === "x" || key === "a")) { e.preventDefault(); return; }
+      }
+    });
 
     initApp();
   </script>
