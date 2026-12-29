@@ -28,7 +28,7 @@
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 20px 14px; min-height: 100vh; }
-    .container { width: 100%; max-width: 780px; background: var(--card); border-radius: 16px; box-shadow: 0 10px 30px rgba(15,23,42,0.07); padding: 28px; border: 1px solid var(--border); align-self: flex-start; }
+    .container { width: 100%; max-width: 820px; background: var(--card); border-radius: 16px; box-shadow: 0 10px 30px rgba(15,23,42,0.07); padding: 28px; border: 1px solid var(--border); align-self: flex-start; }
     h1 { margin: 0 0 6px; font-size: 24px; color: #1e293b; }
     p.subtitle { margin: 0 0 22px; color: var(--muted); font-size: 14px; line-height: 1.5; }
     .form-group { margin-bottom: 16px; }
@@ -60,56 +60,14 @@
     .btn-secondary:hover { background: #cbd5e1; }
     .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
     .btn-outline:hover { background: #eef2ff; }
+    .btn-sm { width: auto; padding: 6px 10px; font-size: 13px; border-radius: 8px; }
     .top-bar {
       display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;
       padding-bottom: 12px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 8px;
     }
     .badge { font-size: 12px; font-weight: 700; color: var(--primary); background: #eef2ff; padding: 5px 11px; border-radius: 999px; }
-    .badge-essay { color: #0369a1; background: #e0f2fe; }
-    .badge-draw { color: #9333ea; background: #f3e8ff; }
-    .draw-box { margin-bottom: 18px; }
-    .draw-toolbar {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-      background: #f8fafc; border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
-    }
-    .draw-tools-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .color-dot {
-      width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff;
-      box-shadow: 0 0 0 1.5px #cbd5e1; cursor: pointer; padding: 0; transition: 0.15s;
-    }
-    .color-dot.active { box-shadow: 0 0 0 2.5px var(--primary); transform: scale(1.12); }
-    .size-btn {
-      padding: 4px 10px; border-radius: 6px; border: 1.5px solid var(--border);
-      background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; color: #334155;
-    }
-    .size-btn.active { border-color: var(--primary); background: #eef2ff; color: var(--primary); }
-    .draw-action-btn {
-      padding: 6px 12px; border-radius: 8px; border: 1.5px solid var(--border);
-      background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; color: #334155;
-    }
-    .draw-action-btn:hover { background: #e2e8f0; }
-    .draw-canvas-wrap {
-      border: 2px dashed #94a3b8; border-radius: 12px; background: #fff;
-      overflow: hidden; display: flex; justify-content: center; align-items: center; padding: 8px;
-    }
-    #draw-canvas {
-      max-width: 100%; height: auto; display: block; cursor: crosshair;
-      touch-action: none; background: #fff; border-radius: 6px;
-    }
-    .review-item.draw { border-left: 5px solid #9333ea; background: #faf5ff; }
-    .timer {
-      font-weight: 700; color: #b91c1c; background: var(--danger-bg); border: 1px solid var(--danger-border);
-      padding: 6px 14px; border-radius: 999px; font-size: 15px; font-variant-numeric: tabular-nums;
-      transition: 0.2s;
-    }
-    .timer.urgent {
-      background: #dc2626; color: #ffffff; border-color: #dc2626;
-      animation: pulse-timer 1s infinite;
-    }
-    @keyframes pulse-timer {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.05); }
-    }
+    .badge-type { color: #0369a1; background: #e0f2fe; }
+    .timer { font-weight: 700; color: var(--danger); background: var(--danger-bg); padding: 6px 12px; border-radius: 999px; font-size: 14px; }
     .q-nav-dots { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
     .dot {
       width: 32px; height: 32px; border-radius: 8px; border: 1.5px solid var(--border);
@@ -117,18 +75,36 @@
     }
     .dot.answered { background: #e0e7ff; border-color: var(--primary); color: var(--primary); }
     .dot.current { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .question-text { font-size: 17px; font-weight: 600; margin-bottom: 16px; line-height: 1.6; white-space: pre-wrap; tab-size: 4; color: #0f172a; }
-    .question-img { max-width: 100%; max-height: 400px; border-radius: 10px; border: 1px solid var(--border); margin: 12px 0; display: block; object-fit: contain; background: #fff; }
-    .review-img { max-width: 100%; max-height: 260px; border-radius: 8px; border: 1px solid var(--border); margin: 8px 0; display: block; object-fit: contain; }
-    .option-img { max-width: 100%; max-height: 200px; border-radius: 8px; border: 1px solid var(--border); margin-top: 8px; display: block; object-fit: contain; background: #fff; }
-    .review-inline-img { max-width: 100%; max-height: 260px; border-radius: 8px; border: 1px solid var(--border); margin: 8px 0; display: block; object-fit: contain; background: #fff; }
+    .question-text { font-size: 17px; font-weight: 600; margin-bottom: 14px; line-height: 1.55; white-space: pre-line; }
+    .question-img { max-width: 100%; max-height: 360px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 16px; display: block; object-fit: contain; }
     .options { display: grid; gap: 10px; margin-bottom: 22px; }
     .option-btn {
-      text-align: left; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 10px;
-      background: #fff; cursor: pointer; font-size: 15px; transition: 0.15s; line-height: 1.45; white-space: pre-wrap; tab-size: 4;
+      text-align: left; padding: 13px 15px; border: 1.5px solid var(--border); border-radius: 10px;
+      background: #fff; cursor: pointer; font-size: 15px; transition: 0.15s; line-height: 1.45;
+      display: flex; align-items: flex-start; gap: 10px;
     }
     .option-btn:hover { border-color: var(--primary); background: #eef2ff; }
     .option-btn.selected { border-color: var(--primary); background: #e0e7ff; font-weight: 600; }
+    .checkbox-mark {
+      width: 18px; height: 18px; border-radius: 4px; border: 2px solid #94a3b8;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;
+      font-size: 12px; color: #fff; background: #fff;
+    }
+    .option-btn.selected .checkbox-mark { border-color: var(--primary); background: var(--primary); }
+    .match-row {
+      display: grid; grid-template-columns: 70px 1fr; gap: 10px; align-items: center;
+      padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; background: #f8fafc;
+    }
+    .order-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px; background: #fff;
+    }
+    .order-item-left { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 1.4; }
+    .order-num {
+      width: 26px; height: 26px; border-radius: 999px; background: var(--primary); color: #fff;
+      font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .order-controls { display: flex; gap: 6px; flex-shrink: 0; }
     .upload-box {
       margin-top: 12px; padding: 14px; border: 1.5px dashed #94a3b8; border-radius: 10px;
       background: #f8fafc; font-size: 14px;
@@ -137,40 +113,21 @@
     .nav-btns { display: flex; gap: 12px; margin-top: 16px; }
     .score-box { text-align: center; padding: 24px; background: var(--success-bg); border: 1px solid var(--success-border); border-radius: 12px; margin-bottom: 16px; }
     .score-number { font-size: 40px; font-weight: 800; color: var(--success); }
-    .time-summary { margin-top: 8px; font-size: 14px; color: #334155; font-weight: 600; }
     .status-msg { text-align: center; font-size: 14px; color: var(--muted); margin-bottom: 16px; font-weight: 500; }
     .alert-box { padding: 12px 14px; border-radius: 10px; font-size: 14px; margin-bottom: 16px; }
-    .alert-danger { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger); font-weight: 600; }
+    .alert-danger { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger); }
     .alert-info { background: var(--info-bg); border: 1px solid var(--info-border); color: #1e40af; }
     .review-title { font-size: 18px; font-weight: 700; margin: 24px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
     .review-item { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
     .review-item.correct { border-left: 5px solid var(--success); background: #f8fafc; }
     .review-item.wrong { border-left: 5px solid var(--danger); background: #fffdfd; }
     .review-item.essay { border-left: 5px solid #0284c7; background: #f8fafc; }
-    .review-q { font-weight: 600; margin-bottom: 8px; line-height: 1.5; white-space: pre-wrap; tab-size: 4; }
-    .review-ans { font-size: 14px; margin: 4px 0; white-space: pre-wrap; tab-size: 4; }
+    .review-q { font-weight: 600; margin-bottom: 8px; line-height: 1.45; white-space: pre-line; }
+    .review-ans { font-size: 14px; margin: 4px 0; }
     .text-success { color: var(--success); font-weight: 600; }
     .text-danger { color: var(--danger); font-weight: 600; }
-    .explanation { margin-top: 10px; padding: 10px 12px; background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 8px; font-size: 14px; color: #78350f; line-height: 1.55; white-space: pre-wrap; tab-size: 4; }
-        .no-select {
-      -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none;
-    }
-    .no-select input, .no-select textarea {
-      -webkit-user-select: text; -moz-user-select: text; -ms-user-select: text; user-select: text;
-    }
-        .tab-counter-badge {
-      font-weight: 700; font-size: 13.5px; padding: 6px 12px; border-radius: 999px;
-      background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;
-      font-variant-numeric: tabular-nums; transition: 0.2s;
-    }
-    .tab-counter-badge.warn {
-      background: #fef2f2; color: #dc2626; border-color: #fca5a5;
-    }
-    .tab-warn-banner {
-      background: #fef2f2; border: 1.5px solid #fca5a5; color: #b91c1c;
-      padding: 10px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
-      margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
+    .explanation { margin-top: 10px; padding: 10px 12px; background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 8px; font-size: 14px; color: #78350f; line-height: 1.45; }
+    .hint { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -179,7 +136,7 @@
     <!-- MÀN HÌNH BẮT ĐẦU -->
     <div id="start-screen">
       <h1>Cổng Kiểm Tra Đánh Giá Năng Lực</h1>
-      <p class="subtitle">Chọn đúng cấp độ bài kiểm tra được phân công. Hệ thống sẽ tự động đếm ngược thời gian ngay khi bạn bấm Bắt đầu và tự nộp bài khi hết giờ.</p>
+      <p class="subtitle">Hỗ trợ đầy đủ các dạng câu hỏi: Nhiều lựa chọn (MC), Chọn nhiều đáp án (MR), Đúng/Sai (TF), Ghép nối (MATCH), Điền khuyết (SHORT), Sắp xếp thứ tự (ORDER) và Tự luận (ESSAY).</p>
 
       <div id="load-alert" class="alert-box alert-info">Đang tải cấu hình đề thi từ hệ thống...</div>
 
@@ -207,67 +164,22 @@
     </div>
 
     <!-- MÀN HÌNH LÀM BÀI -->
-    <div id="quiz-screen" class="hidden no-select">
+    <div id="quiz-screen" class="hidden">
       <div class="top-bar">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span class="badge" id="active-level-badge">Nhân viên</span>
-          <span class="badge badge-essay hidden" id="q-type-badge">Tự luận</span>
-          <span class="badge badge-draw hidden" id="q-draw-badge">Vẽ trên hình</span>
+          <span class="badge badge-type" id="q-type-badge">MC</span>
           <span id="progress" style="font-weight:600; color:var(--muted); font-size:14px;">Câu 1 / 10</span>
         </div>
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span class="tab-counter-badge" id="tab-counter-badge" title="Hệ thống tự động ghi nhận số lần rời khỏi màn hình thi">👁️ Rời tab: 0</span>
-          <span class="timer" id="timer">⏳ 15:00</span>
-        </div>
+        <span class="timer" id="timer">15:00</span>
       </div>
 
-      <div id="tab-warn-banner" class="tab-warn-banner hidden"><span id="tab-warn-text"></span></div>
       <div class="q-nav-dots" id="q-nav-dots"></div>
 
-      <!-- Nội dung câu hỏi (tự động chèn ảnh vào đúng vị trí thẻ [HINH] nếu có) -->
       <div class="question-text" id="question-text"></div>
+      <img id="question-img" class="question-img hidden" alt="Hình minh họa câu hỏi" />
 
-      <!-- Khung trắc nghiệm -->
-      <div class="options" id="options"></div>
-
-      <!-- Khung tự luận -->
-      <div id="essay-box" class="hidden">
-        <label for="essay-input">Nhập câu trả lời của bạn:</label>
-        <textarea id="essay-input" placeholder="Gõ nội dung bài làm tại đây..." oninput="saveEssayText()"></textarea>
-        <div id="essay-upload-box" class="upload-box hidden">
-          <strong>Đính kèm file bài làm (tùy chọn / theo yêu cầu đề):</strong>
-          <div style="font-size:12px; color:var(--muted); margin-top:2px;">Hỗ trợ Word, Excel, PDF, ảnh chụp (tối đa 10MB).</div>
-          <input type="file" id="essay-file-input" onchange="handleEssayFileSelect(event)" />
-          <div id="essay-file-name" style="margin-top:6px; font-size:13px; color:var(--primary); font-weight:600;"></div>
-        </div>
-      </div>
-
-            <!-- Khung vẽ trên hình (DRAW) -->
-      <div id="draw-box" class="draw-box hidden">
-        <div class="draw-toolbar">
-          <div class="draw-tools-group">
-            <span style="font-size:12px; font-weight:700; color:#475569;">Màu bút:</span>
-            <button type="button" class="color-dot active" style="background:#dc2626;" data-color="#dc2626" onclick="setDrawColor('#dc2626', this)" title="Đỏ"></button>
-            <button type="button" class="color-dot" style="background:#2563eb;" data-color="#2563eb" onclick="setDrawColor('#2563eb', this)" title="Xanh dương"></button>
-            <button type="button" class="color-dot" style="background:#0f172a;" data-color="#0f172a" onclick="setDrawColor('#0f172a', this)" title="Đen"></button>
-            <button type="button" class="color-dot" style="background:#16a34a;" data-color="#16a34a" onclick="setDrawColor('#16a34a', this)" title="Xanh lá"></button>
-            <span style="font-size:12px; font-weight:700; color:#475569; margin-left:6px;">Nét:</span>
-            <button type="button" class="size-btn" onclick="setDrawSize(2.5, this)">Mảnh</button>
-            <button type="button" class="size-btn active" onclick="setDrawSize(4.5, this)">Vừa</button>
-            <button type="button" class="size-btn" onclick="setDrawSize(8, this)">Đậm</button>
-          </div>
-          <div class="draw-tools-group">
-            <button type="button" class="draw-action-btn" onclick="undoDraw()">↩️ Hoàn tác</button>
-            <button type="button" class="draw-action-btn" onclick="clearDraw()">🗑️ Xóa vẽ lại</button>
-          </div>
-        </div>
-        <div class="draw-canvas-wrap">
-          <canvas id="draw-canvas" width="680" height="400"></canvas>
-        </div>
-        <div style="font-size:12px; color:var(--muted); margin-top:6px;">
-          💡 Dùng chuột hoặc ngón tay vẽ trực tiếp lên hình phía trên. Bài vẽ sẽ tự động lưu lại khi bạn chuyển câu hoặc nộp bài.
-        </div>
-      </div>
+      <div id="answer-area"></div>
 
       <div class="nav-btns">
         <button class="btn btn-secondary" id="prev-btn" onclick="prevQuestion()">Quay lại</button>
@@ -279,14 +191,9 @@
     <div id="result-screen" class="hidden">
       <h1 style="text-align:center;">Hoàn thành bài kiểm tra!</h1>
       <p class="subtitle" style="text-align:center;" id="result-user"></p>
-      <div id="auto-submit-banner" class="alert-box alert-danger hidden" style="text-align:center;">
-        ⏰ Đã hết thời gian làm bài! Hệ thống đã tự động nộp bài và ghi nhận kết quả của bạn.
-      </div>
       <div class="score-box">
         <div style="font-size:14px; color:var(--muted); margin-bottom:4px;" id="score-label">Điểm trắc nghiệm của bạn</div>
         <div class="score-number" id="score-display">0 / 0</div>
-        <div class="time-summary" id="time-spent-display"></div>
-        <div id="tab-switch-summary" class="hidden" style="margin-top:6px; font-size:13.5px; font-weight:700; color:var(--danger);"></div>
         <div id="essay-note" class="hidden" style="margin-top:8px; font-size:13px; color:#0369a1; font-weight:600;"></div>
       </div>
       <div class="status-msg" id="save-status">Đang đồng bộ kết quả và file bài làm...</div>
@@ -306,73 +213,27 @@
     const SUPABASE_ANON_KEY = "sb_publishable_VKwM2gIBgpf3gF5ji-oOeA_RP_IurkN";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    const TYPE_LABELS = {
+      MC: "Nhiều lựa chọn (MC)",
+      MR: "Chọn nhiều đáp án (MR)",
+      TF: "Đúng / Sai (TF)",
+      MATCH: "Ghép nối (MATCH)",
+      SHORT: "Điền khuyết (SHORT)",
+      ORDER: "Sắp xếp thứ tự (ORDER)",
+      ESSAY: "Tự luận (ESSAY)"
+    };
+    const LETTERS = ["A", "B", "C", "D"];
+
     let examConfigs = [];
     let selectedConfig = null;
     let activeQuestions = [];
     let userAnswers = [];
     let currentIdx = 0;
-    let durationSeconds = 15 * 60;
     let timeLeft = 15 * 60;
     let timerInterval = null;
     let startTime = null;
-    let endTime = null;
-    let isSubmitted = false;
-    let isExamActive = false;
-    let tabSwitchCount = 0;
-    let lastSwitchAt = 0;
     let userInfo = { fullName: "", department: "", levelName: "", examFile: "" };
     let lastSubmittedPayload = null;
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    // Dựng nội dung câu hỏi có hỗ trợ chèn hình đúng vị trí thẻ [HINH]
-    function buildQuestionHtml(prefixText, questionText, imageUrl, imgClass) {
-      const tagRegex = /\[H[IÌÍỈĨỊ]NH\]/gi;
-      const safePrefix = escapeHtml(prefixText);
-      const safeImgTag = imageUrl
-        ? `<img src="${escapeHtml(imageUrl)}" class="${imgClass}" alt="Hình minh họa câu hỏi" />`
-        : "";
-
-      if (imageUrl && tagRegex.test(questionText)) {
-        const parts = questionText.split(tagRegex).map(p => escapeHtml(p));
-        return safePrefix + parts.join(safeImgTag);
-      }
-      const cleanedText = escapeHtml(questionText.replace(tagRegex, "").trim());
-      return safePrefix + cleanedText + safeImgTag;
-    }
-    // Dựng nội dung có hỗ trợ chèn ảnh trực tiếp bằng thẻ [HINH:ten_file.png]
-    function renderRichText(text, imgClass) {
-      const raw = String(text || "");
-      const regex = /\[H[IÌÍỈĨỊ]NH\s*:\s*([^\]]+)\]/gi;
-      let result = "";
-      let lastIdx = 0;
-      let match;
-      while ((match = regex.exec(raw)) !== null) {
-        result += escapeHtml(raw.slice(lastIdx, match.index));
-        const fname = match[1].trim();
-        if (fname) {
-          const url = resolveImageUrl(fname);
-          result += `<img src="${escapeHtml(url)}" class="${imgClass}" alt="${escapeHtml(fname)}" />`;
-        }
-        lastIdx = regex.lastIndex;
-      }
-      result += escapeHtml(raw.slice(lastIdx));
-      return result;
-    }
-
-    function formatDurationVi(totalSec) {
-      const m = Math.floor(totalSec / 60);
-      const s = totalSec % 60;
-      if (m > 0) return `${m} phút ${String(s).padStart(2, "0")} giây`;
-      return `${s} giây`;
-    }
 
     async function initApp() {
       const alertEl = document.getElementById("load-alert");
@@ -402,13 +263,11 @@
         const card = document.createElement("div");
         card.className = "level-card" + (isReady ? "" : " disabled");
         card.innerHTML = `
-          <div class="level-title">${escapeHtml(cfg.level_name)}</div>
+          <div class="level-title">${cfg.level_name}</div>
           <div class="level-meta">${isReady ? `${cfg.duration_minutes} phút` + (cfg.num_questions > 0 ? ` • ${cfg.num_questions} câu` : " • Toàn bộ đề") : "Chưa mở đề"}</div>
           ${cfg.access_pin && isReady ? `<div class="level-meta" style="color:var(--primary); margin-top:2px;">🔒 Yêu cầu PIN</div>` : ""}
         `;
-        if (isReady) {
-          card.onclick = () => selectLevel(cfg, card);
-        }
+        if (isReady) card.onclick = () => selectLevel(cfg, card);
         grid.appendChild(card);
       });
     }
@@ -417,7 +276,6 @@
       selectedConfig = cfg;
       document.querySelectorAll(".level-card").forEach(c => c.classList.remove("active"));
       cardEl.classList.add("active");
-
       const pinGroup = document.getElementById("pin-group");
       if (cfg.access_pin && cfg.access_pin.trim() !== "") {
         pinGroup.classList.remove("hidden");
@@ -426,6 +284,44 @@
         document.getElementById("accessPin").value = "";
       }
       document.getElementById("start-btn").disabled = false;
+    }
+
+    function normalizeType(raw) {
+      const t = String(raw || "MC").trim().toUpperCase();
+      if (["ESSAY", "TULUAN", "TU_LUAN", "FILE"].includes(t)) return "ESSAY";
+      if (["MR", "MULTIPLE_RESPONSE", "CHECKBOX", "MULTI"].includes(t)) return "MR";
+      if (["TF", "TRUE_FALSE", "DUNG_SAI", "DS"].includes(t)) return "TF";
+      if (["MATCH", "MATCHING", "GHEP_NOI"].includes(t)) return "MATCH";
+      if (["SHORT", "FILL", "DIEN_KHUYET", "TRA_LOI_NGAN"].includes(t)) return "SHORT";
+      if (["ORDER", "ORDERING", "RANKING", "SAP_XEP"].includes(t)) return "ORDER";
+      return "MC";
+    }
+
+    function parseAnswerLetters(str) {
+      return String(str || "")
+        .toUpperCase()
+        .split(/[,;\s]+/)
+        .map(s => s.trim())
+        .filter(s => LETTERS.includes(s));
+    }
+
+    function parseMatchAnswer(str) {
+      // e.g. "1-C, 2-D, 3-A, 4-B"
+      const map = {};
+      String(str || "").split(/[,;\n]+/).forEach(pair => {
+        const m = pair.trim().match(/^(\d+)\s*[-:=>]\s*([A-D])$/i);
+        if (m) map[m[1]] = m[2].toUpperCase();
+      });
+      return map;
+    }
+
+    function parseOrderAnswer(str) {
+      // e.g. "B -> D -> A -> C" or "B,D,A,C"
+      return String(str || "")
+        .toUpperCase()
+        .split(/\s*(?:->|→|>|,|;|-)\s*/)
+        .map(s => s.trim())
+        .filter(s => LETTERS.includes(s));
     }
 
     function parseExcelBuffer(arrayBuffer) {
@@ -437,42 +333,99 @@
       rows.forEach(r => {
         const qText = String(r.Cau_Hoi || r.cau_hoi || "").trim();
         if (!qText) return;
-        const rawType = String(r.Loai_Cau || r.loai_cau || "MC").trim().toUpperCase();
-        const isDraw = rawType === "DRAW" || rawType === "VE" || rawType === "VẼ" || rawType === "CANVAS";
-        const isEssay = rawType === "ESSAY" || rawType === "TULUAN" || rawType === "TU_LUAN" || rawType === "FILE";
+        const type = normalizeType(r.Loai_Cau || r.loai_cau || "MC");
         const imgVal = String(r.Hinh_Anh || r.hinh_anh || "").trim();
         const explanation = String(r.Giai_Thich || r.giai_thich || "").trim();
+        const rawAns = String(r.Dap_An_Dung || r.dap_an_dung || "").trim();
 
-        if (isDraw) {
-          parsed.push({
-            type: "DRAW",
-            question: qText,
-            image: resolveImageUrl(imgVal),
-            explanation: explanation
-          });
-        } else if (isEssay) {
+        const rawOpts = [
+          { letter: "A", text: String(r.A ?? "").trim() },
+          { letter: "B", text: String(r.B ?? "").trim() },
+          { letter: "C", text: String(r.C ?? "").trim() },
+          { letter: "D", text: String(r.D ?? "").trim() }
+        ].filter(o => o.text !== "");
+
+        if (type === "ESSAY") {
           const allowUploadRaw = String(r.Cho_Phep_Upload || r.cho_phep_upload || "Co").trim().toLowerCase();
-          const allowUpload = !["khong", "no", "false", "0"].includes(allowUploadRaw);
           parsed.push({
             type: "ESSAY",
             question: qText,
             image: resolveImageUrl(imgVal),
-            allowUpload: allowUpload,
-            explanation: explanation
+            allowUpload: !["khong", "no", "false", "0"].includes(allowUploadRaw),
+            explanation
+          });
+        } else if (type === "SHORT") {
+          if (!rawAns) return;
+          parsed.push({
+            type: "SHORT",
+            question: qText,
+            image: resolveImageUrl(imgVal),
+            correctText: rawAns,
+            explanation
+          });
+        } else if (type === "TF") {
+          const opts = rawOpts.length >= 2 ? rawOpts.slice(0, 2) : [
+            { letter: "A", text: "Đúng (True)" },
+            { letter: "B", text: "Sai (False)" }
+          ];
+          const ansLetter = rawAns.toUpperCase().startsWith("B") ? "B" : "A";
+          parsed.push({
+            type: "TF",
+            question: qText,
+            image: resolveImageUrl(imgVal),
+            options: opts.map(o => o.text),
+            correct: ansLetter === "B" ? 1 : 0,
+            explanation
+          });
+        } else if (type === "MR") {
+          if (rawOpts.length < 2) return;
+          const correctLetters = parseAnswerLetters(rawAns);
+          parsed.push({
+            type: "MR",
+            question: qText,
+            image: resolveImageUrl(imgVal),
+            options: rawOpts, // keep {letter, text}
+            correctLetters: correctLetters.length ? correctLetters : [rawOpts[0].letter],
+            explanation
+          });
+        } else if (type === "MATCH") {
+          if (rawOpts.length < 2) return;
+          const matchMap = parseMatchAnswer(rawAns);
+          const keys = Object.keys(matchMap).sort((a, b) => Number(a) - Number(b));
+          parsed.push({
+            type: "MATCH",
+            question: qText,
+            image: resolveImageUrl(imgVal),
+            options: rawOpts,
+            matchKeys: keys.length ? keys : rawOpts.map((_, i) => String(i + 1)),
+            correctMap: matchMap,
+            rawCorrect: rawAns,
+            explanation
+          });
+        } else if (type === "ORDER") {
+          if (rawOpts.length < 2) return;
+          const correctOrder = parseOrderAnswer(rawAns);
+          parsed.push({
+            type: "ORDER",
+            question: qText,
+            image: resolveImageUrl(imgVal),
+            options: rawOpts, // original {letter, text}
+            correctOrder: correctOrder.length ? correctOrder : rawOpts.map(o => o.letter),
+            rawCorrect: rawAns,
+            explanation
           });
         } else {
-          const opts = [r.A, r.B, r.C, r.D].map(v => String(v ?? "").trim()).filter(v => v !== "");
-          if (opts.length < 2) return;
-          const ansLetter = String(r.Dap_An_Dung || r.dap_an_dung || "A").trim().toUpperCase();
-          const letterMap = { A: 0, B: 1, C: 2, D: 3 };
-          const correctIdx = letterMap[ansLetter] !== undefined ? letterMap[ansLetter] : 0;
+          // MC
+          if (rawOpts.length < 2) return;
+          const ansLetter = rawAns.toUpperCase().charAt(0);
+          const idx = rawOpts.findIndex(o => o.letter === ansLetter);
           parsed.push({
             type: "MC",
             question: qText,
             image: resolveImageUrl(imgVal),
-            options: opts,
-            correct: correctIdx < opts.length ? correctIdx : 0,
-            explanation: explanation
+            options: rawOpts.map(o => o.text),
+            correct: idx >= 0 ? idx : 0,
+            explanation
           });
         }
       });
@@ -481,9 +434,7 @@
 
     function resolveImageUrl(imgVal) {
       if (!imgVal) return "";
-      if (imgVal.startsWith("http://") || imgVal.startsWith("https://") || imgVal.startsWith("images/")) {
-        return imgVal;
-      }
+      if (imgVal.startsWith("http://") || imgVal.startsWith("https://") || imgVal.startsWith("images/")) return imgVal;
       return `${SUPABASE_URL}/storage/v1/object/public/exam-images/${encodeURIComponent(imgVal)}`;
     }
 
@@ -498,19 +449,11 @@
 
     async function startQuiz() {
       const nameInput = document.getElementById("fullName").value.trim();
-      if (!nameInput) {
-        alert("Vui lòng nhập Họ và tên để bắt đầu!");
-        return;
-      }
-      if (!selectedConfig) {
-        alert("Vui lòng chọn cấp độ kiểm tra!");
-        return;
-      }
+      if (!nameInput) return alert("Vui lòng nhập Họ và tên để bắt đầu!");
+      if (!selectedConfig) return alert("Vui lòng chọn cấp độ kiểm tra!");
       if (selectedConfig.access_pin && selectedConfig.access_pin.trim() !== "") {
-        const enteredPin = document.getElementById("accessPin").value.trim();
-        if (enteredPin !== selectedConfig.access_pin.trim()) {
-          alert("Mã PIN không chính xác. Vui lòng kiểm tra lại!");
-          return;
+        if (document.getElementById("accessPin").value.trim() !== selectedConfig.access_pin.trim()) {
+          return alert("Mã PIN không chính xác. Vui lòng kiểm tra lại!");
         }
       }
 
@@ -524,27 +467,11 @@
         if (!resp.ok) throw new Error("Không tải được file đề thi từ thư viện (" + resp.status + ")");
         const buf = await resp.arrayBuffer();
         const bank = parseExcelBuffer(buf);
+        if (bank.length === 0) throw new Error("File đề thi không có câu hỏi hợp lệ nào!");
 
-        if (bank.length === 0) throw new Error("File đề thi không có câu hỏi nào!");
-
-        const incMc = !!selectedConfig.include_mc;
-        const incEssay = !!selectedConfig.include_essay;
-        let pool = bank;
-        if (incMc && !incEssay) {
-          pool = bank.filter(q => q.type === "MC");
-        } else if (!incMc && incEssay) {
-          pool = bank.filter(q => q.type === "ESSAY" || q.type === "DRAW");
-        }
-        if (pool.length === 0) throw new Error("Không có câu hỏi nào phù hợp với loại đề (Trắc nghiệm / Tự luận) đã cấu hình!");
-
-        let picked = shuffle(pool);
+        let picked = shuffle(bank);
         if (selectedConfig.num_questions > 0 && selectedConfig.num_questions < picked.length) {
           picked = picked.slice(0, selectedConfig.num_questions);
-        }
-        if (incMc && incEssay) {
-          const mcPart = picked.filter(q => q.type === "MC");
-          const essayPart = picked.filter(q => q.type === "ESSAY" || q.type === "DRAW");
-          picked = mcPart.concat(essayPart);
         }
 
         activeQuestions = picked.map(q => {
@@ -553,29 +480,31 @@
             const shuffledOpts = shuffle(q.options);
             return { ...q, options: shuffledOpts, correct: shuffledOpts.indexOf(correctText) };
           }
+          if (q.type === "MR") {
+            return { ...q, displayOptions: shuffle(q.options) };
+          }
+          if (q.type === "ORDER") {
+            return { ...q, initialOrder: shuffle(q.options.map(o => o.letter)) };
+          }
           return q;
         });
 
         userAnswers = activeQuestions.map(q => {
-          if (q.type === "MC") return null;
-          if (q.type === "DRAW") return { strokes: [], width: 680, height: 400, bgImage: null, dataUrl: "", fileName: "", fileUrl: "" };
+          if (q.type === "MC" || q.type === "TF") return null;
+          if (q.type === "MR") return [];
+          if (q.type === "MATCH") return {};
+          if (q.type === "SHORT") return "";
+          if (q.type === "ORDER") return q.initialOrder.slice();
           return { text: "", file: null, fileName: "", fileUrl: "" };
         });
+
         userInfo = {
           fullName: nameInput,
           department: document.getElementById("department").value.trim(),
           levelName: selectedConfig.level_name,
           examFile: selectedConfig.excel_file
         };
-
-        isSubmitted = false;
-        isExamActive = true;
-        tabSwitchCount = 0;
-        lastSwitchAt = 0;
-        document.getElementById("tab-warn-banner").classList.add("hidden");
-        updateTabCounterBadge();
-        durationSeconds = Math.max(1, parseInt(selectedConfig.duration_minutes || 15, 10)) * 60;
-        timeLeft = durationSeconds;
+        timeLeft = (selectedConfig.duration_minutes || 15) * 60;
         currentIdx = 0;
 
         document.getElementById("active-level-badge").textContent = userInfo.levelName;
@@ -583,7 +512,6 @@
         document.getElementById("quiz-screen").classList.remove("hidden");
 
         startTime = Date.now();
-        endTime = startTime + durationSeconds * 1000;
         renderQuestion();
         startTimer();
       } catch (err) {
@@ -594,32 +522,32 @@
     }
 
     function startTimer() {
-      if (timerInterval) clearInterval(timerInterval);
       updateTimerDisplay();
       timerInterval = setInterval(() => {
-        const remaining = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
-        timeLeft = remaining;
+        timeLeft--;
         updateTimerDisplay();
-        if (remaining <= 0) {
+        if (timeLeft <= 0) {
           clearInterval(timerInterval);
-          submitQuiz(true);
+          alert("Đã hết thời gian làm bài! Hệ thống sẽ tự động nộp bài.");
+          submitQuiz();
         }
-      }, 500);
+      }, 1000);
     }
 
     function updateTimerDisplay() {
       const m = String(Math.floor(timeLeft / 60)).padStart(2, "0");
       const s = String(timeLeft % 60).padStart(2, "0");
-      const timerEl = document.getElementById("timer");
-      timerEl.textContent = `⏳ ${m}:${s}`;
-      timerEl.classList.toggle("urgent", timeLeft <= 60 && timeLeft > 0);
+      document.getElementById("timer").textContent = `${m}:${s}`;
     }
 
     function isQuestionAnswered(idx) {
       const q = activeQuestions[idx];
       const ans = userAnswers[idx];
-      if (q.type === "MC") return ans !== null;
-      if (q.type === "DRAW") return ans.strokes && ans.strokes.length > 0;
+      if (q.type === "MC" || q.type === "TF") return ans !== null;
+      if (q.type === "MR") return Array.isArray(ans) && ans.length > 0;
+      if (q.type === "MATCH") return q.matchKeys.every(k => ans && ans[k]);
+      if (q.type === "SHORT") return typeof ans === "string" && ans.trim() !== "";
+      if (q.type === "ORDER") return true;
       return (ans.text && ans.text.trim() !== "") || ans.file !== null;
     }
 
@@ -638,80 +566,177 @@
     function renderQuestion() {
       const q = activeQuestions[currentIdx];
       document.getElementById("progress").textContent = `Câu ${currentIdx + 1} / ${activeQuestions.length}`;
-      document.getElementById("question-text").innerHTML = buildQuestionHtml(
-        `Câu ${currentIdx + 1}: `,
-        q.question,
-        q.type === "DRAW" ? "" : q.image,
-        "question-img"
-      );
-      document.getElementById("q-type-badge").classList.toggle("hidden", q.type !== "ESSAY");
-      document.getElementById("q-draw-badge").classList.toggle("hidden", q.type !== "DRAW");
+      document.getElementById("question-text").textContent = `Câu ${currentIdx + 1}: ${q.question}`;
+      document.getElementById("q-type-badge").textContent = TYPE_LABELS[q.type] || q.type;
 
-      const optionsDiv = document.getElementById("options");
-      const essayBox = document.getElementById("essay-box");
-      const drawBox = document.getElementById("draw-box");
+      const imgEl = document.getElementById("question-img");
+      if (q.image) {
+        imgEl.src = q.image;
+        imgEl.classList.remove("hidden");
+      } else {
+        imgEl.classList.add("hidden");
+        imgEl.src = "";
+      }
 
-      if (q.type === "MC") {
-        optionsDiv.classList.remove("hidden");
-        essayBox.classList.add("hidden");
-        drawBox.classList.add("hidden");
-        const letters = ["A", "B", "C", "D"];
-        optionsDiv.innerHTML = "";
+      const area = document.getElementById("answer-area");
+      area.innerHTML = "";
+
+      if (q.type === "MC" || q.type === "TF") {
+        const optsDiv = document.createElement("div");
+        optsDiv.className = "options";
         q.options.forEach((opt, idx) => {
           const btn = document.createElement("button");
           btn.className = "option-btn" + (userAnswers[currentIdx] === idx ? " selected" : "");
-          btn.innerHTML = `<strong>${letters[idx]}.</strong> ${renderRichText(opt, "option-img")}`;
+          btn.innerHTML = `<strong>${LETTERS[idx]}.</strong> <span>${opt}</span>`;
+          btn.onclick = () => { userAnswers[currentIdx] = idx; renderQuestion(); };
+          optsDiv.appendChild(btn);
+        });
+        area.appendChild(optsDiv);
+      } else if (q.type === "MR") {
+        const hint = document.createElement("div");
+        hint.className = "hint";
+        hint.textContent = "Chọn TẤT CẢ các đáp án đúng:";
+        area.appendChild(hint);
+        const optsDiv = document.createElement("div");
+        optsDiv.className = "options";
+        q.displayOptions.forEach(optObj => {
+          const selected = userAnswers[currentIdx].includes(optObj.letter);
+          const btn = document.createElement("button");
+          btn.className = "option-btn" + (selected ? " selected" : "");
+          btn.innerHTML = `<span class="checkbox-mark">${selected ? "✓" : ""}</span><span>${optObj.text}</span>`;
           btn.onclick = () => {
-            userAnswers[currentIdx] = idx;
+            const arr = userAnswers[currentIdx];
+            const p = arr.indexOf(optObj.letter);
+            if (p >= 0) arr.splice(p, 1); else arr.push(optObj.letter);
             renderQuestion();
           };
-          optionsDiv.appendChild(btn);
+          optsDiv.appendChild(btn);
         });
-      } else if (q.type === "DRAW") {
-        optionsDiv.classList.add("hidden");
-        essayBox.classList.add("hidden");
-        drawBox.classList.remove("hidden");
-        initDrawCanvasForCurrent();
+        area.appendChild(optsDiv);
+      } else if (q.type === "MATCH") {
+        const hint = document.createElement("div");
+        hint.className = "hint";
+        hint.textContent = "Chọn đáp án tương ứng (A/B/C/D) cho từng mục (1, 2, 3...):";
+        area.appendChild(hint);
+        const wrap = document.createElement("div");
+        wrap.className = "options";
+        q.matchKeys.forEach(k => {
+          const row = document.createElement("div");
+          row.className = "match-row";
+          const lbl = document.createElement("div");
+          lbl.innerHTML = `<strong>Mục ${k}</strong>`;
+          const sel = document.createElement("select");
+          sel.innerHTML = `<option value="">-- Chọn đáp án ghép nối --</option>` +
+            q.options.map(o => `<option value="${o.letter}" ${userAnswers[currentIdx][k] === o.letter ? "selected" : ""}>${o.text}</option>`).join("");
+          sel.onchange = () => {
+            userAnswers[currentIdx][k] = sel.value;
+            renderDots();
+          };
+          row.appendChild(lbl);
+          row.appendChild(sel);
+          wrap.appendChild(row);
+        });
+        area.appendChild(wrap);
+      } else if (q.type === "SHORT") {
+        const fg = document.createElement("div");
+        fg.className = "form-group";
+        fg.innerHTML = `<label for="short-input">Nhập đáp án ngắn / từ khóa điền khuyết:</label>`;
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.id = "short-input";
+        inp.placeholder = "Gõ câu trả lời ngắn tại đây...";
+        inp.value = userAnswers[currentIdx] || "";
+        inp.oninput = () => { userAnswers[currentIdx] = inp.value; renderDots(); };
+        fg.appendChild(inp);
+        area.appendChild(fg);
+      } else if (q.type === "ORDER") {
+        const hint = document.createElement("div");
+        hint.className = "hint";
+        hint.textContent = "Dùng nút ↑ / ↓ để sắp xếp các mục theo đúng thứ tự yêu cầu (từ trên xuống dưới):";
+        area.appendChild(hint);
+        const wrap = document.createElement("div");
+        wrap.className = "options";
+        const currentOrder = userAnswers[currentIdx];
+        currentOrder.forEach((letter, pos) => {
+          const optObj = q.options.find(o => o.letter === letter) || { letter, text: letter };
+          const item = document.createElement("div");
+          item.className = "order-item";
+          const left = document.createElement("div");
+          left.className = "order-item-left";
+          left.innerHTML = `<span class="order-num">${pos + 1}</span><span>${optObj.text}</span>`;
+          const ctrls = document.createElement("div");
+          ctrls.className = "order-controls";
+          const upBtn = document.createElement("button");
+          upBtn.className = "btn btn-secondary btn-sm";
+          upBtn.textContent = "↑";
+          upBtn.disabled = pos === 0;
+          upBtn.onclick = () => {
+            [currentOrder[pos - 1], currentOrder[pos]] = [currentOrder[pos], currentOrder[pos - 1]];
+            renderQuestion();
+          };
+          const downBtn = document.createElement("button");
+          downBtn.className = "btn btn-secondary btn-sm";
+          downBtn.textContent = "↓";
+          downBtn.disabled = pos === currentOrder.length - 1;
+          downBtn.onclick = () => {
+            [currentOrder[pos + 1], currentOrder[pos]] = [currentOrder[pos], currentOrder[pos + 1]];
+            renderQuestion();
+          };
+          ctrls.appendChild(upBtn);
+          ctrls.appendChild(downBtn);
+          item.appendChild(left);
+          item.appendChild(ctrls);
+          wrap.appendChild(item);
+        });
+        area.appendChild(wrap);
       } else {
-        optionsDiv.classList.add("hidden");
-        drawBox.classList.add("hidden");
-        essayBox.classList.remove("hidden");
-        const ans = userAnswers[currentIdx];
-        document.getElementById("essay-input").value = ans.text || "";
-        const uploadBox = document.getElementById("essay-upload-box");
-        uploadBox.classList.toggle("hidden", !q.allowUpload);
-        document.getElementById("essay-file-input").value = "";
-        document.getElementById("essay-file-name").textContent = ans.fileName ? `📎 Đã chọn file: ${ans.fileName}` : "";
+        // ESSAY
+        const fg = document.createElement("div");
+        fg.className = "form-group";
+        const lbl = document.createElement("label");
+        lbl.textContent = "Nhập câu trả lời của bạn:";
+        const ta = document.createElement("textarea");
+        ta.placeholder = "Gõ nội dung bài làm tại đây...";
+        ta.value = userAnswers[currentIdx].text || "";
+        ta.oninput = () => { userAnswers[currentIdx].text = ta.value; renderDots(); };
+        fg.appendChild(lbl);
+        fg.appendChild(ta);
+
+        if (q.allowUpload) {
+          const up = document.createElement("div");
+          up.className = "upload-box";
+          up.innerHTML = `<strong>Đính kèm file bài làm (tùy chọn / theo yêu cầu đề):</strong><div style="font-size:12px; color:var(--muted); margin-top:2px;">Hỗ trợ Word, Excel, PDF, ảnh chụp (tối đa 10MB).</div>`;
+          const fi = document.createElement("input");
+          fi.type = "file";
+          const fn = document.createElement("div");
+          fn.style.cssText = "margin-top:6px; font-size:13px; color:var(--primary); font-weight:600;";
+          fn.textContent = userAnswers[currentIdx].fileName ? `📎 Đã chọn file: ${userAnswers[currentIdx].fileName}` : "";
+          fi.onchange = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 10 * 1024 * 1024) {
+              alert("File vượt quá 10MB. Vui lòng chọn file nhỏ hơn!");
+              e.target.value = "";
+              return;
+            }
+            userAnswers[currentIdx].file = file;
+            userAnswers[currentIdx].fileName = file.name;
+            fn.textContent = `📎 Đã chọn file: ${file.name}`;
+            renderDots();
+          };
+          up.appendChild(fi);
+          up.appendChild(fn);
+          fg.appendChild(up);
+        }
+        area.appendChild(fg);
       }
 
       document.getElementById("prev-btn").disabled = currentIdx === 0;
-      document.getElementById("next-btn").textContent =
-        currentIdx === activeQuestions.length - 1 ? "Nộp bài" : "Tiếp theo";
+      document.getElementById("next-btn").textContent = currentIdx === activeQuestions.length - 1 ? "Nộp bài" : "Tiếp theo";
       renderDots();
     }
 
-    function saveEssayText() {
-      userAnswers[currentIdx].text = document.getElementById("essay-input").value;
-      renderDots();
-    }
-
-    function handleEssayFileSelect(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      if (file.size > 10 * 1024 * 1024) {
-        alert("File vượt quá 10MB. Vui lòng chọn file nhỏ hơn!");
-        e.target.value = "";
-        return;
-      }
-      userAnswers[currentIdx].file = file;
-      userAnswers[currentIdx].fileName = file.name;
-      document.getElementById("essay-file-name").textContent = `📎 Đã chọn file: ${file.name}`;
-      renderDots();
-    }
-
-    function prevQuestion() {
-      if (currentIdx > 0) { currentIdx--; renderQuestion(); }
-    }
+    function prevQuestion() { if (currentIdx > 0) { currentIdx--; renderQuestion(); } }
 
     function nextQuestion() {
       if (currentIdx < activeQuestions.length - 1) {
@@ -722,7 +747,7 @@
         const msg = unanswered > 0
           ? `Bạn còn ${unanswered} câu chưa trả lời. Bạn vẫn chắc chắn muốn nộp bài chứ?`
           : "Bạn chắc chắn muốn nộp bài chứ?";
-        if (confirm(msg)) submitQuiz(false);
+        if (confirm(msg)) submitQuiz();
       }
     }
 
@@ -733,201 +758,14 @@
         .replace(/[^a-zA-Z0-9._-]/g, "_");
     }
 
-    // ====== LOGIC BẢNG VẼ (DRAW CANVAS) ======
-    let drawColor = "#dc2626";
-    let drawSize = 4.5;
-    let isDrawing = false;
-    let currentStroke = null;
-    let canvasEventsBound = false;
-
-    function setDrawColor(color, btn) {
-      drawColor = color;
-      document.querySelectorAll(".color-dot").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-    }
-
-    function setDrawSize(size, btn) {
-      drawSize = size;
-      document.querySelectorAll(".size-btn").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-    }
-
-    function initDrawCanvasForCurrent() {
-      const q = activeQuestions[currentIdx];
-      const ans = userAnswers[currentIdx];
-      const canvas = document.getElementById("draw-canvas");
-
-      if (!canvasEventsBound) {
-        bindCanvasEvents(canvas);
-        canvasEventsBound = true;
-      }
-
-      if (q.image) {
-        if (ans.bgImage && ans.bgImage.complete && ans.bgImage.naturalWidth > 0) {
-          canvas.width = ans.width;
-          canvas.height = ans.height;
-          redrawCanvas(canvas, ans);
-        } else {
-          const img = new Image();
-          img.crossOrigin = "anonymous";
-          img.onload = () => {
-            const maxW = 680;
-            const scale = img.naturalWidth > maxW ? (maxW / img.naturalWidth) : 1;
-            ans.width = Math.round(img.naturalWidth * scale);
-            ans.height = Math.round(img.naturalHeight * scale);
-            ans.bgImage = img;
-            canvas.width = ans.width;
-            canvas.height = ans.height;
-            redrawCanvas(canvas, ans);
-          };
-          img.onerror = () => {
-            ans.width = 680;
-            ans.height = 400;
-            ans.bgImage = null;
-            canvas.width = 680;
-            canvas.height = 400;
-            redrawCanvas(canvas, ans);
-          };
-          img.src = q.image;
-        }
-      } else {
-        ans.width = 680;
-        ans.height = 400;
-        ans.bgImage = null;
-        canvas.width = 680;
-        canvas.height = 400;
-        redrawCanvas(canvas, ans);
-      }
-    }
-
-    function redrawCanvas(canvas, ans) {
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      if (ans.bgImage && ans.bgImage.complete && ans.bgImage.naturalWidth > 0) {
-        ctx.drawImage(ans.bgImage, 0, 0, canvas.width, canvas.height);
-      }
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      (ans.strokes || []).forEach(st => {
-        if (!st.points || st.points.length === 0) return;
-        ctx.strokeStyle = st.color;
-        ctx.lineWidth = st.width;
-        ctx.beginPath();
-        ctx.moveTo(st.points[0].x, st.points[0].y);
-        for (let i = 1; i < st.points.length; i++) {
-          ctx.lineTo(st.points[i].x, st.points[i].y);
-        }
-        if (st.points.length === 1) {
-          ctx.lineTo(st.points[0].x + 0.1, st.points[0].y + 0.1);
-        }
-        ctx.stroke();
-      });
-    }
-
-    function getCanvasPoint(canvas, e) {
-      const rect = canvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return {
-        x: (clientX - rect.left) * (canvas.width / rect.width),
-        y: (clientY - rect.top) * (canvas.height / rect.height)
-      };
-    }
-
-    function bindCanvasEvents(canvas) {
-      const start = (e) => {
-        if (activeQuestions[currentIdx]?.type !== "DRAW") return;
-        e.preventDefault();
-        isDrawing = true;
-        const pt = getCanvasPoint(canvas, e);
-        currentStroke = { color: drawColor, width: drawSize, points: [pt] };
-        userAnswers[currentIdx].strokes.push(currentStroke);
-        redrawCanvas(canvas, userAnswers[currentIdx]);
-        renderDots();
-      };
-      const move = (e) => {
-        if (!isDrawing || !currentStroke) return;
-        e.preventDefault();
-        const pt = getCanvasPoint(canvas, e);
-        currentStroke.points.push(pt);
-        redrawCanvas(canvas, userAnswers[currentIdx]);
-      };
-      const end = () => {
-        isDrawing = false;
-        currentStroke = null;
-      };
-      canvas.addEventListener("mousedown", start);
-      canvas.addEventListener("mousemove", move);
-      window.addEventListener("mouseup", end);
-      canvas.addEventListener("touchstart", start, { passive: false });
-      canvas.addEventListener("touchmove", move, { passive: false });
-      window.addEventListener("touchend", end);
-    }
-
-    function undoDraw() {
-      const ans = userAnswers[currentIdx];
-      if (!ans || !ans.strokes || ans.strokes.length === 0) return;
-      ans.strokes.pop();
-      redrawCanvas(document.getElementById("draw-canvas"), ans);
-      renderDots();
-    }
-
-    function clearDraw() {
-      const ans = userAnswers[currentIdx];
-      if (!ans) return;
-      ans.strokes = [];
-      redrawCanvas(document.getElementById("draw-canvas"), ans);
-      renderDots();
-    }
-
-    function renderDrawAnswerToDataUrl(ans) {
-      const off = document.createElement("canvas");
-      off.width = ans.width || 680;
-      off.height = ans.height || 400;
-      redrawCanvas(off, ans);
-      try {
-        return off.toDataURL("image/png");
-      } catch (e) {
-        console.error("Canvas export error:", e);
-        return "";
-      }
-    }
-
-    function dataUrlToBlob(dataUrl) {
-      const arr = dataUrl.split(",");
-      const mime = arr[0].match(/:(.*?);/)[1];
-      const bstr = atob(arr[1]);
-      let n = bstr.length;
-      const u8 = new Uint8Array(n);
-      while (n--) u8[n] = bstr.charCodeAt(n);
-      return new Blob([u8], { type: mime });
-    }
-
-    async function submitQuiz(isAutoSubmit = false) {
-      if (isSubmitted) return;
-      isSubmitted = true;
-      isExamActive = false;
+    async function submitQuiz() {
       clearInterval(timerInterval);
-
-      const rawSpent = Math.round((Date.now() - startTime) / 1000);
-      const timeSpent = isAutoSubmit ? durationSeconds : Math.min(durationSeconds, Math.max(1, rawSpent));
+      const timeSpent = Math.round((Date.now() - startTime) / 1000);
 
       document.getElementById("quiz-screen").classList.add("hidden");
       document.getElementById("result-screen").classList.remove("hidden");
-      document.getElementById("auto-submit-banner").classList.toggle("hidden", !isAutoSubmit);
       document.getElementById("result-user").textContent =
         `${userInfo.fullName}${userInfo.department ? " - " + userInfo.department : ""} | ${userInfo.levelName}`;
-      document.getElementById("time-spent-display").textContent =
-        `⏱️ Thời gian làm bài: ${formatDurationVi(timeSpent)} / ${Math.round(durationSeconds / 60)} phút` +
-        (isAutoSubmit ? " (Hết giờ — Tự động nộp)" : " (Nộp sớm)");
-      const tabSumEl = document.getElementById("tab-switch-summary");
-      if (tabSwitchCount > 0) {
-        tabSumEl.textContent = `⚠️ Số lần rời khỏi màn hình thi: ${tabSwitchCount} lần`;
-        tabSumEl.classList.remove("hidden");
-      } else {
-        tabSumEl.classList.add("hidden");
-      }
 
       const statusEl = document.getElementById("save-status");
       statusEl.textContent = "Đang xử lý và lưu bài làm...";
@@ -942,73 +780,88 @@
             if (!upErr) {
               ans.fileUrl = `${SUPABASE_URL}/storage/v1/object/public/exam-submissions/${encodeURIComponent(safeName)}`;
             }
-          } catch (e) {
-            console.error("Upload essay file error:", e);
-          }
-        } else if (q.type === "DRAW" && ans.strokes && ans.strokes.length > 0) {
-          try {
-            ans.dataUrl = renderDrawAnswerToDataUrl(ans);
-            if (ans.dataUrl) {
-              const blob = dataUrlToBlob(ans.dataUrl);
-              const safeName = `${Date.now()}_${sanitizeFilename(userInfo.fullName)}_cau${i + 1}_draw.png`;
-              ans.fileName = safeName;
-              const { error: upErr } = await sb.storage.from("exam-submissions").upload(safeName, blob, { contentType: "image/png" });
-              if (!upErr) {
-                ans.fileUrl = `${SUPABASE_URL}/storage/v1/object/public/exam-submissions/${encodeURIComponent(safeName)}`;
-              }
-            }
-          } catch (e) {
-            console.error("Upload draw image error:", e);
-          }
+          } catch (e) { console.error("Upload essay file error:", e); }
         }
       }
 
-      let mcScore = 0;
-      let mcTotal = 0;
+      let autoScore = 0;
+      let autoTotal = 0;
       let essayCount = 0;
 
       const details = activeQuestions.map((q, idx) => {
-        if (q.type === "MC") {
-          mcTotal++;
-          const isCorrect = userAnswers[idx] === q.correct;
-          if (isCorrect) mcScore++;
+        const ans = userAnswers[idx];
+        if (q.type === "ESSAY") {
+          essayCount++;
           return {
-            type: "MC",
-            question: q.question,
-            image: q.image || "",
-            chosen: userAnswers[idx] !== null ? q.options[userAnswers[idx]] : "Bỏ trống",
+            type: "ESSAY", question: q.question,
+            essayText: ans.text || "", fileName: ans.fileName || "", fileUrl: ans.fileUrl || "",
+            explanation: q.explanation
+          };
+        }
+        autoTotal++;
+        if (q.type === "MC" || q.type === "TF") {
+          const isCorrect = ans === q.correct;
+          if (isCorrect) autoScore++;
+          return {
+            type: q.type, question: q.question,
+            chosen: ans !== null ? q.options[ans] : "Bỏ trống",
             correctAnswer: q.options[q.correct],
-            isCorrect: isCorrect,
-            explanation: q.explanation
+            isCorrect, explanation: q.explanation
           };
-        } else if (q.type === "DRAW") {
-          essayCount++;
-          const ans = userAnswers[idx];
+        }
+        if (q.type === "MR") {
+          const chosenSorted = (ans || []).slice().sort().join(",");
+          const correctSorted = q.correctLetters.slice().sort().join(",");
+          const isCorrect = chosenSorted === correctSorted;
+          if (isCorrect) autoScore++;
+          const labelFor = (arr) => arr.length ? arr.map(lt => {
+            const o = q.options.find(x => x.letter === lt);
+            return o ? o.text : lt;
+          }).join(" | ") : "Bỏ trống";
           return {
-            type: "DRAW",
-            question: q.question,
-            image: q.image || "",
-            fileName: ans.fileName || "",
-            fileUrl: ans.fileUrl || "",
-            hasDrawing: !!(ans.strokes && ans.strokes.length > 0),
-            explanation: q.explanation
+            type: "MR", question: q.question,
+            chosen: labelFor(ans || []),
+            correctAnswer: labelFor(q.correctLetters),
+            isCorrect, explanation: q.explanation
           };
-        } else {
-          essayCount++;
-          const ans = userAnswers[idx];
+        }
+        if (q.type === "MATCH") {
+          const isCorrect = q.matchKeys.every(k => ans && ans[k] === q.correctMap[k]);
+          if (isCorrect) autoScore++;
+          const chosenStr = q.matchKeys.map(k => `${k}-${(ans && ans[k]) ? ans[k] : "?"}`).join(", ");
+          const correctStr = q.matchKeys.map(k => `${k}-${q.correctMap[k] || "?"}`).join(", ");
           return {
-            type: "ESSAY",
-            question: q.question,
-            image: q.image || "",
-            essayText: ans.text || "",
-            fileName: ans.fileName || "",
-            fileUrl: ans.fileUrl || "",
-            explanation: q.explanation
+            type: "MATCH", question: q.question,
+            chosen: chosenStr, correctAnswer: correctStr,
+            isCorrect, explanation: q.explanation
+          };
+        }
+        if (q.type === "SHORT") {
+          const userNorm = String(ans || "").trim().toLowerCase().replace(/\s+/g, " ");
+          const validList = q.correctText.split(/[|;]/).map(s => s.trim().toLowerCase().replace(/\s+/g, " ")).filter(Boolean);
+          const isCorrect = userNorm !== "" && validList.includes(userNorm);
+          if (isCorrect) autoScore++;
+          return {
+            type: "SHORT", question: q.question,
+            chosen: String(ans || "").trim() || "Bỏ trống",
+            correctAnswer: q.correctText,
+            isCorrect, explanation: q.explanation
+          };
+        }
+        if (q.type === "ORDER") {
+          const chosenStr = (ans || []).join(" -> ");
+          const correctStr = q.correctOrder.join(" -> ");
+          const isCorrect = chosenStr === correctStr;
+          if (isCorrect) autoScore++;
+          return {
+            type: "ORDER", question: q.question,
+            chosen: chosenStr, correctAnswer: correctStr,
+            isCorrect, explanation: q.explanation
           };
         }
       });
 
-      document.getElementById("score-display").textContent = mcTotal > 0 ? `${mcScore} / ${mcTotal}` : "Đã nộp";
+      document.getElementById("score-display").textContent = autoTotal > 0 ? `${autoScore} / ${autoTotal}` : "Đã nộp";
       if (essayCount > 0) {
         const note = document.getElementById("essay-note");
         note.textContent = `Bao gồm ${essayCount} câu tự luận (đã ghi nhận, chờ quản trị viên chấm điểm).`;
@@ -1022,38 +875,21 @@
         reviewList.innerHTML = "";
         details.forEach((item, idx) => {
           const div = document.createElement("div");
-          const prefixLabel = item.type === "DRAW"
-            ? `Câu ${idx + 1} (Vẽ trên hình): `
-            : (item.type === "ESSAY" ? `Câu ${idx + 1} (Tự luận): ` : `Câu ${idx + 1}: `);
-          const qHtml = buildQuestionHtml(
-            prefixLabel,
-            item.question,
-            item.type === "DRAW" ? "" : item.image,
-            "review-img"
-          );
-          if (item.type === "MC") {
-            div.className = "review-item " + (item.isCorrect ? "correct" : "wrong");
-            div.innerHTML = `
-              <div class="review-q">${qHtml}</div>
-              <div class="review-ans">Bạn chọn: <span class="${item.isCorrect ? "text-success" : "text-danger"}">${renderRichText(item.chosen, "review-inline-img")} ${item.isCorrect ? "✓" : "✗"}</span></div>
-              ${!item.isCorrect ? `<div class="review-ans">Đáp án đúng: <span class="text-success">${renderRichText(item.correctAnswer, "review-inline-img")}</span></div>` : ""}
-              ${item.explanation ? `<div class="explanation"><strong>Giải thích:</strong> ${renderRichText(item.explanation, "review-inline-img")}</div>` : ""}
-            `;
-          } else if (item.type === "DRAW") {
-            div.className = "review-item draw";
-            const previewSrc = userAnswers[idx]?.dataUrl || item.fileUrl || "";
-            div.innerHTML = `
-              <div class="review-q">${qHtml}</div>
-              <div class="review-ans"><strong>Bài vẽ của bạn:</strong> ${previewSrc ? `<br><img src="${escapeHtml(previewSrc)}" class="review-img" alt="Bài vẽ của thí sinh" />` : "<em>(Chưa vẽ)</em>"}</div>
-              ${item.explanation ? `<div class="explanation"><strong>Gợi ý đáp án:</strong> ${renderRichText(item.explanation, "review-inline-img")}</div>` : ""}
-            `;
-          } else {
+          if (item.type === "ESSAY") {
             div.className = "review-item essay";
             div.innerHTML = `
-              <div class="review-q">${qHtml}</div>
-              <div class="review-ans"><strong>Bài làm:</strong> ${item.essayText ? escapeHtml(item.essayText).replace(/\n/g, "<br>") : "<em>(Không nhập chữ)</em>"}</div>
-              ${item.fileName ? `<div class="review-ans"><strong>File đính kèm:</strong> ${item.fileUrl ? `<a href="${escapeHtml(item.fileUrl)}" target="_blank">${escapeHtml(item.fileName)}</a>` : escapeHtml(item.fileName)}</div>` : ""}
-              ${item.explanation ? `<div class="explanation"><strong>Gợi ý đáp án:</strong> ${renderRichText(item.explanation, "review-inline-img")}</div>` : ""}
+              <div class="review-q">Câu ${idx + 1} (${TYPE_LABELS[item.type]}): ${item.question}</div>
+              <div class="review-ans"><strong>Bài làm:</strong> ${item.essayText ? item.essayText.replace(/\n/g, "<br>") : "<em>(Không nhập chữ)</em>"}</div>
+              ${item.fileName ? `<div class="review-ans"><strong>File đính kèm:</strong> ${item.fileUrl ? `<a href="${item.fileUrl}" target="_blank">${item.fileName}</a>` : item.fileName}</div>` : ""}
+              ${item.explanation ? `<div class="explanation"><strong>Gợi ý đáp án:</strong> ${item.explanation}</div>` : ""}
+            `;
+          } else {
+            div.className = "review-item " + (item.isCorrect ? "correct" : "wrong");
+            div.innerHTML = `
+              <div class="review-q">Câu ${idx + 1} [${item.type}]: ${item.question}</div>
+              <div class="review-ans">Bạn trả lời: <span class="${item.isCorrect ? "text-success" : "text-danger"}">${item.chosen} ${item.isCorrect ? "✓" : "✗"}</span></div>
+              ${!item.isCorrect ? `<div class="review-ans">Đáp án đúng: <span class="text-success">${item.correctAnswer}</span></div>` : ""}
+              ${item.explanation ? `<div class="explanation"><strong>Giải thích:</strong> ${item.explanation}</div>` : ""}
             `;
           }
           reviewList.appendChild(div);
@@ -1068,12 +904,12 @@
         quiz_set: userInfo.levelName,
         exam_level: userInfo.levelName,
         exam_file: userInfo.examFile,
-        score: mcScore,
-        total: mcTotal,
-        mc_total: mcTotal,
+        score: autoScore,
+        total: autoTotal,
+        mc_total: autoTotal,
         essay_count: essayCount,
         time_spent_seconds: timeSpent,
-        answers_detail: details.concat([{ type: "META", tabSwitches: tabSwitchCount }])
+        answers_detail: details
       };
 
       try {
@@ -1099,74 +935,6 @@
       a.click();
       URL.revokeObjectURL(url);
     }
-
-
-    // ====== CHỐNG COPY & PHÁT HIỆN RỜI MÀN HÌNH THI ======
-    function updateTabCounterBadge() {
-      const el = document.getElementById("tab-counter-badge");
-      if (!el) return;
-      if (tabSwitchCount > 0) {
-        el.textContent = `⚠️ Rời tab: ${tabSwitchCount}`;
-        el.classList.add("warn");
-      } else {
-        el.textContent = "👁️ Rời tab: 0";
-        el.classList.remove("warn");
-      }
-    }
-
-    function recordTabSwitch() {
-      if (!isExamActive || isSubmitted) return;
-      const now = Date.now();
-      if (now - lastSwitchAt < 1500) return; // chống đếm trùng blur + visibilitychange
-      lastSwitchAt = now;
-      tabSwitchCount++;
-      updateTabCounterBadge();
-      const banner = document.getElementById("tab-warn-banner");
-      const txt = document.getElementById("tab-warn-text");
-      txt.textContent = `⚠️ Cảnh báo: Hệ thống phát hiện bạn vừa rời khỏi màn hình thi (Lần ${tabSwitchCount}). Số lần rời màn hình sẽ được ghi nhận vào kết quả bài nộp!`;
-      banner.classList.remove("hidden");
-    }
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) recordTabSwitch();
-    });
-
-    window.addEventListener("blur", () => {
-      recordTabSwitch();
-    });
-
-    document.addEventListener("contextmenu", (e) => {
-      if (isExamActive && !isSubmitted) e.preventDefault();
-    });
-
-    document.addEventListener("copy", (e) => {
-      if (!isExamActive || isSubmitted) return;
-      const tag = (e.target && e.target.tagName || "").toUpperCase();
-      if (tag !== "INPUT" && tag !== "TEXTAREA") e.preventDefault();
-    });
-
-    document.addEventListener("cut", (e) => {
-      if (!isExamActive || isSubmitted) return;
-      const tag = (e.target && e.target.tagName || "").toUpperCase();
-      if (tag !== "INPUT" && tag !== "TEXTAREA") e.preventDefault();
-    });
-
-    document.addEventListener("dragstart", (e) => {
-      if (isExamActive && !isSubmitted) e.preventDefault();
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (!isExamActive || isSubmitted) return;
-      const tag = (e.target && e.target.tagName || "").toUpperCase();
-      const isInput = tag === "INPUT" || tag === "TEXTAREA";
-      const key = (e.key || "").toLowerCase();
-      if (e.key === "F12") { e.preventDefault(); return; }
-      if (e.ctrlKey || e.metaKey) {
-        if (key === "u" || key === "s" || key === "p") { e.preventDefault(); return; }
-        if (e.shiftKey && (key === "i" || key === "j" || key === "c")) { e.preventDefault(); return; }
-        if (!isInput && (key === "c" || key === "x" || key === "a")) { e.preventDefault(); return; }
-      }
-    });
 
     initApp();
   </script>

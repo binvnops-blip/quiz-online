@@ -57,23 +57,15 @@
   </style>
 </head>
 <body>
-  <!-- MÀN HÌNH ĐĂNG NHẬP ADMIN -->
   <div id="login-screen" class="login-box">
     <h2 style="margin-bottom:6px;">Đăng nhập Quản Trị (Admin)</h2>
     <p style="font-size:13px; color:var(--muted); margin-top:0; margin-bottom:20px;">Dùng tài khoản email & mật khẩu đã tạo trong Supabase Authentication.</p>
-    <div class="form-group">
-      <label>Email Admin</label>
-      <input type="email" id="adminEmail" placeholder="email@cuaban.com" />
-    </div>
-    <div class="form-group">
-      <label>Mật khẩu</label>
-      <input type="password" id="adminPassword" placeholder="Nhập mật khẩu" onkeydown="if(event.key==='Enter') loginAdmin()" />
-    </div>
+    <div class="form-group"><label>Email Admin</label><input type="email" id="adminEmail" placeholder="email@cuaban.com" /></div>
+    <div class="form-group"><label>Mật khẩu</label><input type="password" id="adminPassword" placeholder="Nhập mật khẩu" onkeydown="if(event.key==='Enter') loginAdmin()" /></div>
     <button class="btn" style="width:100%;" onclick="loginAdmin()">Đăng nhập</button>
     <div id="login-error" style="color:var(--danger); font-size:13px; margin-top:12px;"></div>
   </div>
 
-  <!-- MÀN HÌNH QUẢN TRỊ CHÍNH -->
   <div id="dashboard-screen" class="wrap hidden">
     <div class="header">
       <div>
@@ -92,16 +84,14 @@
       <button class="tab-btn" onclick="switchTab('results', this)">3. Kết quả & Chấm tự luận</button>
     </div>
 
-    <!-- TAB 1: CẤU HÌNH 3 CẤP BẬC -->
     <div id="tab-configs" class="card">
       <h3>Thiết lập đề thi đang áp dụng cho từng cấp</h3>
       <p style="font-size:13px; color:var(--muted); margin-top:-8px; margin-bottom:18px;">
-        Bấm <strong>Lưu cấu hình</strong> để áp dụng ngay cho trang thi Online, hoặc bấm <strong>Xuất file thi Offline (.html)</strong> để đóng gói đề thi (đã mã hóa đáp án, nhúng sẵn hình ảnh & đồng hồ đếm ngược tự nộp bài) mang đi thi trên máy không có Internet.
+        Hỗ trợ đầy đủ 6 dạng câu hỏi (<strong>MC, MR, TF, MATCH, SHORT, ORDER</strong>) và Tự luận (<strong>ESSAY</strong>) cho cả thi Online và xuất Offline (.html).
       </p>
       <div class="grid-3" id="configs-grid"></div>
     </div>
 
-    <!-- TAB 2: THƯ VIỆN EXCEL & ẢNH -->
     <div id="tab-library" class="hidden">
       <div class="card">
         <h3>Thư viện File Excel Đề Thi (mỗi chủ đề = 1 file .xlsx)</h3>
@@ -121,10 +111,7 @@
           <input type="file" id="imageUploadInput" accept="image/*" multiple />
           <button class="btn btn-sm" onclick="uploadImageFiles()">Tải ảnh lên thư viện</button>
         </div>
-        <p style="font-size:13px; color:var(--muted); margin-top:0;">
-          Sau khi tải ảnh lên, copy <strong>Tên file ảnh</strong> dán vào cột <code>Hinh_Anh</code> trong Excel.
-          Để chèn ảnh vào <strong>đúng vị trí giữa câu hỏi</strong>, gõ thẻ <code>[HINH]</code> trong cột <code>Cau_Hoi</code>. Để chèn ảnh vào <strong>Đáp án (A, B, C, D)</strong> hoặc <strong>Giải thích</strong>, gõ thẻ <code>[HINH:ten_file.png]</code>.
-        </p>
+        <p style="font-size:13px; color:var(--muted); margin-top:0;">Sau khi tải ảnh lên, chỉ cần copy <strong>Tên file ảnh</strong> dán vào cột <code>Hinh_Anh</code> trong file Excel.</p>
         <table>
           <thead><tr><th>Xem trước</th><th>Tên file ảnh (dán vào cột Hinh_Anh)</th><th style="width:160px;">Thao tác</th></tr></thead>
           <tbody id="image-list-body"></tbody>
@@ -132,7 +119,6 @@
       </div>
     </div>
 
-    <!-- TAB 3: KẾT QUẢ THI -->
     <div id="tab-results" class="card hidden">
       <div class="flex-row" style="justify-content:space-between; margin-bottom:16px;">
         <div class="flex-row">
@@ -153,15 +139,7 @@
         <table>
           <thead>
             <tr>
-              <th>Thời gian</th>
-              <th>Họ và tên</th>
-              <th>Bộ phận</th>
-              <th>Cấp độ</th>
-              <th>Điểm TN</th>
-              <th>Tự luận</th>
-              <th>Thời gian làm</th>
-              <th>Rời tab</th>
-              <th>Chi tiết</th>
+              <th>Thời gian</th><th>Họ và tên</th><th>Bộ phận</th><th>Cấp độ</th><th>Điểm TN</th><th>Tự luận</th><th>Thời gian làm</th><th>Chi tiết</th>
             </tr>
           </thead>
           <tbody id="results-body"></tbody>
@@ -170,7 +148,6 @@
     </div>
   </div>
 
-  <!-- MODAL XEM CHI TIẾT BÀI LÀM -->
   <div id="detail-modal" class="modal-bg hidden" onclick="if(event.target===this) closeModal()">
     <div class="modal">
       <div class="flex-row" style="justify-content:space-between; margin-bottom:12px;">
@@ -187,162 +164,82 @@
     const SUPABASE_URL = "https://luiegtzdwsfwhnmloghg.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_VKwM2gIBgpf3gF5ji-oOeA_RP_IurkN";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    const OFFLINE_TEMPLATE = "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>B\u00e0i Ki\u1ec3m Tra \u0110\u00e1nh Gi\u00e1 N\u0103ng L\u1ef1c (Offline)</title>\n  <style>\n    :root {\n      --primary: #4f46e5; --primary-hover: #4338ca; --bg: #f1f5f9; --card: #ffffff;\n      --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --success: #16a34a;\n      --success-bg: #f0fdf4; --success-border: #bbf7d0; --danger: #dc2626;\n      --danger-bg: #fef2f2; --danger-border: #fecaca; --warn-bg: #fffbeb; --warn-border: #fde68a;\n    }\n    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Arial, sans-serif; }\n    body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 20px 14px; min-height: 100vh; }\n    .container { width: 100%; max-width: 780px; background: var(--card); border-radius: 16px; box-shadow: 0 10px 30px rgba(15,23,42,0.07); padding: 28px; border: 1px solid var(--border); align-self: flex-start; }\n    h1 { margin: 0 0 6px; font-size: 24px; color: #1e293b; }\n    p.subtitle { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.5; }\n    .info-pill { display: inline-block; background: #eef2ff; color: var(--primary); font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 999px; margin-bottom: 18px; }\n    .form-group { margin-bottom: 16px; }\n    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #334155; }\n    input[type=\"text\"], input[type=\"password\"], textarea {\n      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px;\n      font-size: 15px; outline: none; background: #fff;\n    }\n    input:focus, textarea:focus { border-color: var(--primary); }\n    textarea { min-height: 130px; resize: vertical; line-height: 1.5; }\n    .btn { width: 100%; padding: 13px 16px; border: none; border-radius: 10px; background: var(--primary); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }\n    .btn:hover { background: var(--primary-hover); }\n    .btn:disabled { background: #94a3b8; cursor: not-allowed; }\n    .btn-secondary { background: #e2e8f0; color: var(--text); }\n    .btn-success { background: var(--success); }\n    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 8px; }\n    .badge { font-size: 12px; font-weight: 700; color: var(--primary); background: #eef2ff; padding: 5px 11px; border-radius: 999px; }\n    .badge-essay { color: #0369a1; background: #e0f2fe; }\n    .badge-draw { color: #9333ea; background: #f3e8ff; }\n    .draw-box { margin-bottom: 18px; }\n    .draw-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: #f8fafc; border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }\n    .draw-tools-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }\n    .color-dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #cbd5e1; cursor: pointer; padding: 0; }\n    .color-dot.active { box-shadow: 0 0 0 2.5px var(--primary); transform: scale(1.12); }\n    .size-btn { padding: 4px 10px; border-radius: 6px; border: 1.5px solid var(--border); background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; color: #334155; }\n    .size-btn.active { border-color: var(--primary); background: #eef2ff; color: var(--primary); }\n    .draw-action-btn { padding: 6px 12px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; color: #334155; }\n    .draw-action-btn:hover { background: #e2e8f0; }\n    .draw-canvas-wrap { border: 2px dashed #94a3b8; border-radius: 12px; background: #fff; overflow: hidden; display: flex; justify-content: center; align-items: center; padding: 8px; }\n    #draw-canvas { max-width: 100%; height: auto; display: block; cursor: crosshair; touch-action: none; background: #fff; border-radius: 6px; }\n    .review-item.draw { border-left: 5px solid #9333ea; background: #faf5ff; }\n    .timer { font-weight: 700; color: #b91c1c; background: var(--danger-bg); border: 1px solid var(--danger-border); padding: 6px 14px; border-radius: 999px; font-size: 15px; font-variant-numeric: tabular-nums; }\n    .timer.urgent { background: #dc2626; color: #fff; border-color: #dc2626; animation: pulse-timer 1s infinite; }\n    @keyframes pulse-timer { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }\n    .q-nav-dots { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }\n    .dot { width: 32px; height: 32px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--muted); }\n    .dot.answered { background: #e0e7ff; border-color: var(--primary); color: var(--primary); }\n    .dot.current { background: var(--primary); border-color: var(--primary); color: #fff; }\n    .question-text { font-size: 17px; font-weight: 600; margin-bottom: 16px; line-height: 1.6; white-space: pre-wrap; tab-size: 4; }\n    .question-img { max-width: 100%; max-height: 400px; border-radius: 10px; border: 1px solid var(--border); margin: 12px 0; display: block; object-fit: contain; background: #fff; }\n    .review-img { max-width: 100%; max-height: 260px; border-radius: 8px; border: 1px solid var(--border); margin: 8px 0; display: block; object-fit: contain; }\n    .option-img { max-width: 100%; max-height: 200px; border-radius: 8px; border: 1px solid var(--border); margin-top: 8px; display: block; object-fit: contain; background: #fff; }\n    .review-inline-img { max-width: 100%; max-height: 260px; border-radius: 8px; border: 1px solid var(--border); margin: 8px 0; display: block; object-fit: contain; background: #fff; }\n    .options { display: grid; gap: 10px; margin-bottom: 22px; }\n    .option-btn { text-align: left; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; cursor: pointer; font-size: 15px; line-height: 1.45; white-space: pre-wrap; tab-size: 4; }\n    .option-btn:hover { border-color: var(--primary); background: #eef2ff; }\n    .option-btn.selected { border-color: var(--primary); background: #e0e7ff; font-weight: 600; }\n    .nav-btns { display: flex; gap: 12px; margin-top: 16px; }\n    .score-box { text-align: center; padding: 24px; background: var(--success-bg); border: 1px solid var(--success-border); border-radius: 12px; margin-bottom: 16px; }\n    .score-number { font-size: 40px; font-weight: 800; color: var(--success); }\n    .time-summary { margin-top: 8px; font-size: 14px; color: #334155; font-weight: 600; }\n    .alert-danger { padding: 12px 14px; border-radius: 10px; font-size: 14px; margin-bottom: 16px; background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger); font-weight: 600; text-align: center; }\n    .review-title { font-size: 18px; font-weight: 700; margin: 24px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }\n    .review-item { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }\n    .review-item.correct { border-left: 5px solid var(--success); background: #f8fafc; }\n    .review-item.wrong { border-left: 5px solid var(--danger); background: #fffdfd; }\n    .review-item.essay { border-left: 5px solid #0284c7; background: #f8fafc; }\n    .review-q { font-weight: 600; margin-bottom: 8px; line-height: 1.5; white-space: pre-wrap; tab-size: 4; }\n    .review-ans { font-size: 14px; margin: 4px 0; white-space: pre-wrap; tab-size: 4; }\n    .text-success { color: var(--success); font-weight: 600; }\n    .text-danger { color: var(--danger); font-weight: 600; }\n    .explanation { margin-top: 10px; padding: 10px 12px; background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 8px; font-size: 14px; color: #78350f; line-height: 1.55; white-space: pre-wrap; tab-size: 4; }\n    .action-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }\n    .action-row .btn { width: auto; padding: 10px 18px; font-size: 14px; }\n        .no-select { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }\n    .no-select input, .no-select textarea { -webkit-user-select: text; -moz-user-select: text; -ms-user-select: text; user-select: text; }\n        .tab-counter-badge { font-weight: 700; font-size: 13.5px; padding: 6px 12px; border-radius: 999px; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; font-variant-numeric: tabular-nums; transition: 0.2s; }\n    .tab-counter-badge.warn { background: #fef2f2; color: #dc2626; border-color: #fca5a5; }\n    .tab-warn-banner { background: #fef2f2; border: 1.5px solid #fca5a5; color: #b91c1c; padding: 10px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 600; margin-bottom: 14px; }\n    .hidden { display: none !important; }\n    @media print { .action-row, .nav-btns { display: none !important; } body { background: #fff; padding: 0; } .container { box-shadow: none; border: none; } }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <div id=\"start-screen\">\n      <h1>B\u00e0i Ki\u1ec3m Tra \u0110\u00e1nh Gi\u00e1 N\u0103ng L\u1ef1c</h1>\n      <p class=\"subtitle\">Ch\u1ebf \u0111\u1ed9 l\u00e0m b\u00e0i tr\u1ef1c ti\u1ebfp tr\u00ean m\u00e1y (Offline). H\u1ec7 th\u1ed1ng s\u1ebd \u0111\u1ebfm ng\u01b0\u1ee3c th\u1eddi gian ngay khi b\u1eaft \u0111\u1ea7u v\u00e0 t\u1ef1 \u0111\u1ed9ng n\u1ed9p b\u00e0i khi h\u1ebft gi\u1edd.</p>\n      <div class=\"info-pill\" id=\"exam-meta\">\u0110ang kh\u1edfi t\u1ea1o \u0111\u1ec1 thi...</div>\n      <div class=\"form-group\">\n        <label for=\"fullName\">H\u1ecd v\u00e0 t\u00ean *</label>\n        <input type=\"text\" id=\"fullName\" placeholder=\"Nh\u1eadp h\u1ecd v\u00e0 t\u00ean \u0111\u1ea7y \u0111\u1ee7 c\u1ee7a b\u1ea1n\" />\n      </div>\n      <div class=\"form-group\">\n        <label for=\"department\">B\u1ed9 ph\u1eadn / Nh\u00f3m (kh\u00f4ng b\u1eaft bu\u1ed9c)</label>\n        <input type=\"text\" id=\"department\" placeholder=\"V\u00ed d\u1ee5: SGN Clearance / Broker / \u1ee8ng vi\u00ean\" />\n      </div>\n      <div class=\"form-group hidden\" id=\"pin-group\">\n        <label for=\"accessPin\">M\u00e3 PIN v\u00e0o thi *</label>\n        <input type=\"password\" id=\"accessPin\" placeholder=\"Nh\u1eadp m\u00e3 PIN do ng\u01b0\u1eddi qu\u1ea3n tr\u1ecb cung c\u1ea5p\" />\n      </div>\n      <button class=\"btn\" onclick=\"startQuiz()\">B\u1eaft \u0111\u1ea7u l\u00e0m b\u00e0i</button>\n    </div>\n\n    <div id=\"quiz-screen\" class=\"hidden no-select\">\n      <div class=\"top-bar\">\n        <div style=\"display:flex; align-items:center; gap:8px; flex-wrap:wrap;\">\n          <span class=\"badge\" id=\"active-level-badge\">Offline</span>\n          <span class=\"badge badge-essay hidden\" id=\"q-type-badge\">T\u1ef1 lu\u1eadn</span>\n          <span class=\"badge badge-draw hidden\" id=\"q-draw-badge\">V\u1ebd tr\u00ean h\u00ecnh</span>\n          <span id=\"progress\" style=\"font-weight:600; color:var(--muted); font-size:14px;\">C\u00e2u 1 / 1</span>\n        </div>\n        <div style=\"display:flex; align-items:center; gap:8px; flex-wrap:wrap;\">\n          <span class=\"tab-counter-badge\" id=\"tab-counter-badge\" title=\"H\u1ec7 th\u1ed1ng t\u1ef1 \u0111\u1ed9ng ghi nh\u1eadn s\u1ed1 l\u1ea7n r\u1eddi kh\u1ecfi m\u00e0n h\u00ecnh thi\">\ud83d\udc41\ufe0f R\u1eddi tab: 0</span>\n          <span class=\"timer\" id=\"timer\">\u23f3 15:00</span>\n        </div>\n      </div>\n      <div id=\"tab-warn-banner\" class=\"tab-warn-banner hidden\"><span id=\"tab-warn-text\"></span></div>\n      <div class=\"q-nav-dots\" id=\"q-nav-dots\"></div>\n      <div class=\"question-text\" id=\"question-text\"></div>\n      <div class=\"options\" id=\"options\"></div>\n      <div id=\"essay-box\" class=\"hidden\">\n        <label for=\"essay-input\">Nh\u1eadp c\u00e2u tr\u1ea3 l\u1eddi c\u1ee7a b\u1ea1n:</label>\n        <textarea id=\"essay-input\" placeholder=\"G\u00f5 n\u1ed9i dung b\u00e0i l\u00e0m t\u1ea1i \u0111\u00e2y...\" oninput=\"saveEssayText()\"></textarea>\n        <div id=\"essay-upload-note\" class=\"hidden\" style=\"margin-top:8px; font-size:13px; color:#0369a1; background:#eff6ff; padding:10px 12px; border-radius:8px;\">\n          L\u01b0u \u00fd: \u1ede ch\u1ebf \u0111\u1ed9 Offline, n\u1ebfu \u0111\u1ec1 y\u00eau c\u1ea7u n\u1ed9p th\u00eam file Word/Excel, vui l\u00f2ng l\u01b0u file tr\u00ean m\u00e1y v\u00e0 g\u1eedi tr\u1ef1c ti\u1ebfp cho ng\u01b0\u1eddi gi\u00e1m s\u00e1t sau khi n\u1ed9p b\u00e0i.\n        </div>\n      </div>\n            <div id=\"draw-box\" class=\"draw-box hidden\">\n        <div class=\"draw-toolbar\">\n          <div class=\"draw-tools-group\">\n            <span style=\"font-size:12px; font-weight:700; color:#475569;\">M\u00e0u b\u00fat:</span>\n            <button type=\"button\" class=\"color-dot active\" style=\"background:#dc2626;\" onclick=\"setDrawColor('#dc2626', this)\"></button>\n            <button type=\"button\" class=\"color-dot\" style=\"background:#2563eb;\" onclick=\"setDrawColor('#2563eb', this)\"></button>\n            <button type=\"button\" class=\"color-dot\" style=\"background:#0f172a;\" onclick=\"setDrawColor('#0f172a', this)\"></button>\n            <button type=\"button\" class=\"color-dot\" style=\"background:#16a34a;\" onclick=\"setDrawColor('#16a34a', this)\"></button>\n            <span style=\"font-size:12px; font-weight:700; color:#475569; margin-left:6px;\">N\u00e9t:</span>\n            <button type=\"button\" class=\"size-btn\" onclick=\"setDrawSize(2.5, this)\">M\u1ea3nh</button>\n            <button type=\"button\" class=\"size-btn active\" onclick=\"setDrawSize(4.5, this)\">V\u1eeba</button>\n            <button type=\"button\" class=\"size-btn\" onclick=\"setDrawSize(8, this)\">\u0110\u1eadm</button>\n          </div>\n          <div class=\"draw-tools-group\">\n            <button type=\"button\" class=\"draw-action-btn\" onclick=\"undoDraw()\">\u21a9\ufe0f Ho\u00e0n t\u00e1c</button>\n            <button type=\"button\" class=\"draw-action-btn\" onclick=\"clearDraw()\">\ud83d\uddd1\ufe0f X\u00f3a v\u1ebd l\u1ea1i</button>\n          </div>\n        </div>\n        <div class=\"draw-canvas-wrap\">\n          <canvas id=\"draw-canvas\" width=\"680\" height=\"400\"></canvas>\n        </div>\n        <div style=\"font-size:12px; color:var(--muted); margin-top:6px;\">\ud83d\udca1 D\u00f9ng chu\u1ed9t ho\u1eb7c ng\u00f3n tay v\u1ebd tr\u1ef1c ti\u1ebfp l\u00ean h\u00ecnh ph\u00eda tr\u00ean.</div>\n      </div>\n      <div class=\"nav-btns\">\n        <button class=\"btn btn-secondary\" id=\"prev-btn\" onclick=\"prevQuestion()\">Quay l\u1ea1i</button>\n        <button class=\"btn\" id=\"next-btn\" onclick=\"nextQuestion()\">Ti\u1ebfp theo</button>\n      </div>\n    </div>\n\n    <div id=\"result-screen\" class=\"hidden\">\n      <h1 style=\"text-align:center;\">Ho\u00e0n th\u00e0nh b\u00e0i ki\u1ec3m tra!</h1>\n      <p class=\"subtitle\" style=\"text-align:center;\" id=\"result-user\"></p>\n      <div id=\"auto-submit-banner\" class=\"alert-danger hidden\">\n        \u23f0 \u0110\u00e3 h\u1ebft th\u1eddi gian l\u00e0m b\u00e0i! H\u1ec7 th\u1ed1ng \u0111\u00e3 t\u1ef1 \u0111\u1ed9ng n\u1ed9p b\u00e0i v\u00e0 ghi nh\u1eadn k\u1ebft qu\u1ea3 c\u1ee7a b\u1ea1n.\n      </div>\n      <div class=\"score-box\">\n        <div style=\"font-size:14px; color:var(--muted); margin-bottom:4px;\">\u0110i\u1ec3m tr\u1eafc nghi\u1ec7m c\u1ee7a b\u1ea1n</div>\n        <div class=\"score-number\" id=\"score-display\">0 / 0</div>\n        <div class=\"time-summary\" id=\"time-spent-display\"></div>\n        <div id=\"tab-switch-summary\" class=\"hidden\" style=\"margin-top:6px; font-size:13.5px; font-weight:700; color:var(--danger);\"></div>\n        <div id=\"essay-note\" class=\"hidden\" style=\"margin-top:8px; font-size:13px; color:#0369a1; font-weight:600;\"></div>\n      </div>\n      <div class=\"action-row\">\n        <button class=\"btn btn-success\" onclick=\"downloadResultCSV()\">T\u1ea3i k\u1ebft qu\u1ea3 Excel (.csv)</button>\n        <button class=\"btn btn-secondary\" onclick=\"window.print()\">In / L\u01b0u PDF k\u1ebft qu\u1ea3</button>\n      </div>\n      <div id=\"review-section\">\n        <div class=\"review-title\">\u0110\u00e1p \u00e1n & Gi\u1ea3i th\u00edch chi ti\u1ebft</div>\n        <div id=\"review-list\"></div>\n      </div>\n    </div>\n  </div>\n\n  <script>\n    const RAW_DATA = \"__ENCODED_PAYLOAD__\";\n    const PACK = JSON.parse(decodeURIComponent(escape(atob(RAW_DATA))));\n    const CFG = PACK.config;\n    const BANK = PACK.questions;\n    const IMG_MAP = PACK.imageMap || {};\n\n    let activeQuestions = [];\n    let userAnswers = [];\n    let currentIdx = 0;\n    let durationSeconds = Math.max(1, parseInt(CFG.duration_minutes || 15, 10)) * 60;\n    let timeLeft = durationSeconds;\n    let timerInterval = null;\n    let startTime = null;\n    let endTime = null;\n    let isSubmitted = false;\n    let isExamActive = false;\n    let tabSwitchCount = 0;\n    let lastSwitchAt = 0;\n    let userInfo = { fullName: \"\", department: \"\" };\n    let finalSummary = null;\n\n    function escapeHtml(str) {\n      return String(str || \"\")\n        .replace(/&/g, \"&amp;\")\n        .replace(/</g, \"&lt;\")\n        .replace(/>/g, \"&gt;\")\n        .replace(/\"/g, \"&quot;\")\n        .replace(/'/g, \"&#39;\");\n    }\n\n    function buildQuestionHtml(prefixText, questionText, imageUrl, imgClass) {\n      const tagRegex = /\\[H[I\u00cc\u00cd\u1ec8\u0128\u1eca]NH\\]/gi;\n      const safePrefix = escapeHtml(prefixText);\n      const safeImgTag = imageUrl\n        ? '<img src=\"' + escapeHtml(imageUrl) + '\" class=\"' + imgClass + '\" alt=\"H\u00ecnh minh h\u1ecda c\u00e2u h\u1ecfi\" />'\n        : \"\";\n      if (imageUrl && tagRegex.test(questionText)) {\n        const parts = questionText.split(tagRegex).map(function(p) { return escapeHtml(p); });\n        return safePrefix + parts.join(safeImgTag);\n      }\n      const cleanedText = escapeHtml(questionText.replace(tagRegex, \"\").trim());\n      return safePrefix + cleanedText + safeImgTag;\n    }\n    function renderRichText(text, imgClass) {\n      const raw = String(text || \"\");\n      const regex = /\\[H[I\u00cc\u00cd\u1ec8\u0128\u1eca]NH\\s*:\\s*([^\\]]+)\\]/gi;\n      let result = \"\";\n      let lastIdx = 0;\n      let match;\n      while ((match = regex.exec(raw)) !== null) {\n        result += escapeHtml(raw.slice(lastIdx, match.index));\n        const fname = match[1].trim();\n        const src = IMG_MAP[fname] || fname;\n        if (src) {\n          result += '<img src=\"' + escapeHtml(src) + '\" class=\"' + imgClass + '\" alt=\"' + escapeHtml(fname) + '\" />';\n        }\n        lastIdx = regex.lastIndex;\n      }\n      result += escapeHtml(raw.slice(lastIdx));\n      return result;\n    }\n\n    function formatDurationVi(totalSec) {\n      const m = Math.floor(totalSec / 60);\n      const s = totalSec % 60;\n      return m > 0 ? (m + \" ph\u00fat \" + String(s).padStart(2, \"0\") + \" gi\u00e2y\") : (s + \" gi\u00e2y\");\n    }\n\n    (function init() {\n      const countText = CFG.num_questions > 0 && CFG.num_questions < BANK.length ? CFG.num_questions + \" c\u00e2u ng\u1eabu nhi\u00ean\" : BANK.length + \" c\u00e2u h\u1ecfi\";\n      document.getElementById(\"exam-meta\").textContent = CFG.level_name + \" \u2022 \" + (CFG.duration_minutes || 15) + \" ph\u00fat \u2022 \" + countText;\n      if (CFG.access_pin && CFG.access_pin.trim() !== \"\") {\n        document.getElementById(\"pin-group\").classList.remove(\"hidden\");\n      }\n    })();\n\n    function shuffle(array) {\n      const arr = array.slice();\n      for (let i = arr.length - 1; i > 0; i--) {\n        const j = Math.floor(Math.random() * (i + 1));\n        [arr[i], arr[j]] = [arr[j], arr[i]];\n      }\n      return arr;\n    }\n\n    function startQuiz() {\n      const nameInput = document.getElementById(\"fullName\").value.trim();\n      if (!nameInput) return alert(\"Vui l\u00f2ng nh\u1eadp H\u1ecd v\u00e0 t\u00ean \u0111\u1ec3 b\u1eaft \u0111\u1ea7u!\");\n      if (CFG.access_pin && CFG.access_pin.trim() !== \"\") {\n        if (document.getElementById(\"accessPin\").value.trim() !== CFG.access_pin.trim()) {\n          return alert(\"M\u00e3 PIN kh\u00f4ng ch\u00ednh x\u00e1c!\");\n        }\n      }\n      userInfo.fullName = nameInput;\n      userInfo.department = document.getElementById(\"department\").value.trim();\n\n      const incMc = !!CFG.include_mc;\n      const incEssay = !!CFG.include_essay;\n      let pool = BANK;\n      if (incMc && !incEssay) {\n        pool = BANK.filter(function(q) { return q.type === \"MC\"; });\n      } else if (!incMc && incEssay) {\n        pool = BANK.filter(function(q) { return q.type === \"ESSAY\" || q.type === \"DRAW\"; });\n      }\n      if (pool.length === 0) return alert(\"Kh\u00f4ng c\u00f3 c\u00e2u h\u1ecfi n\u00e0o ph\u00f9 h\u1ee3p v\u1edbi lo\u1ea1i \u0111\u1ec1 \u0111\u00e3 c\u1ea5u h\u00ecnh!\");\n      let picked = shuffle(pool);\n      if (CFG.num_questions > 0 && CFG.num_questions < picked.length) {\n        picked = picked.slice(0, CFG.num_questions);\n      }\n      if (incMc && incEssay) {\n        const mcPart = picked.filter(function(q) { return q.type === \"MC\"; });\n        const essayPart = picked.filter(function(q) { return q.type === \"ESSAY\" || q.type === \"DRAW\"; });\n        picked = mcPart.concat(essayPart);\n      }\n      activeQuestions = picked.map(function(q) {\n        if (q.type === \"MC\") {\n          const correctText = q.options[q.correct];\n          const shuffledOpts = shuffle(q.options);\n          return Object.assign({}, q, { options: shuffledOpts, correct: shuffledOpts.indexOf(correctText) });\n        }\n        return q;\n      });\n      userAnswers = activeQuestions.map(function(q) { if (q.type === \"MC\") return null; if (q.type === \"DRAW\") return { strokes: [], width: 680, height: 400, bgImage: null, dataUrl: \"\" }; return { text: \"\" }; });\n      currentIdx = 0;\n      isSubmitted = false;\n      isExamActive = true;\n      tabSwitchCount = 0;\n      lastSwitchAt = 0;\n      document.getElementById(\"tab-warn-banner\").classList.add(\"hidden\");\n      updateTabCounterBadge();\n      durationSeconds = Math.max(1, parseInt(CFG.duration_minutes || 15, 10)) * 60;\n      timeLeft = durationSeconds;\n\n      document.getElementById(\"active-level-badge\").textContent = CFG.level_name;\n      document.getElementById(\"start-screen\").classList.add(\"hidden\");\n      document.getElementById(\"quiz-screen\").classList.remove(\"hidden\");\n      startTime = Date.now();\n      endTime = startTime + durationSeconds * 1000;\n      renderQuestion();\n      startTimer();\n    }\n\n    function startTimer() {\n      if (timerInterval) clearInterval(timerInterval);\n      updateTimerDisplay();\n      timerInterval = setInterval(function() {\n        const remaining = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));\n        timeLeft = remaining;\n        updateTimerDisplay();\n        if (remaining <= 0) {\n          clearInterval(timerInterval);\n          submitQuiz(true);\n        }\n      }, 500);\n    }\n\n    function updateTimerDisplay() {\n      const m = String(Math.floor(timeLeft / 60)).padStart(2, \"0\");\n      const s = String(timeLeft % 60).padStart(2, \"0\");\n      const el = document.getElementById(\"timer\");\n      el.textContent = \"\u23f3 \" + m + \":\" + s;\n      el.classList.toggle(\"urgent\", timeLeft <= 60 && timeLeft > 0);\n    }\n\n    function isAnswered(idx) {\n      const q = activeQuestions[idx];\n      const ans = userAnswers[idx];\n      if (q.type === \"MC\") return ans !== null; if (q.type === \"DRAW\") return ans.strokes && ans.strokes.length > 0; return (ans.text && ans.text.trim() !== \"\");\n    }\n\n    function renderDots() {\n      const dotsDiv = document.getElementById(\"q-nav-dots\");\n      dotsDiv.innerHTML = \"\";\n      activeQuestions.forEach(function(_, idx) {\n        const b = document.createElement(\"button\");\n        b.className = \"dot\" + (idx === currentIdx ? \" current\" : (isAnswered(idx) ? \" answered\" : \"\"));\n        b.textContent = idx + 1;\n        b.onclick = function() { currentIdx = idx; renderQuestion(); };\n        dotsDiv.appendChild(b);\n      });\n    }\n\n    function renderQuestion() {\n      const q = activeQuestions[currentIdx];\n      document.getElementById(\"progress\").textContent = \"C\u00e2u \" + (currentIdx + 1) + \" / \" + activeQuestions.length;\n      document.getElementById(\"question-text\").innerHTML = buildQuestionHtml(\n        \"C\u00e2u \" + (currentIdx + 1) + \": \",\n        q.question,\n        q.type === \"DRAW\" ? \"\" : q.image,\n        \"question-img\"\n      );\n      document.getElementById(\"q-type-badge\").classList.toggle(\"hidden\", q.type !== \"ESSAY\");\n      document.getElementById(\"q-draw-badge\").classList.toggle(\"hidden\", q.type !== \"DRAW\");\n\n      const optionsDiv = document.getElementById(\"options\");\n      const essayBox = document.getElementById(\"essay-box\");\n      const drawBox = document.getElementById(\"draw-box\");\n      if (q.type === \"MC\") {\n        optionsDiv.classList.remove(\"hidden\");\n        essayBox.classList.add(\"hidden\");\n        drawBox.classList.add(\"hidden\");\n        const letters = [\"A\", \"B\", \"C\", \"D\"];\n        optionsDiv.innerHTML = \"\";\n        q.options.forEach(function(opt, idx) {\n          const btn = document.createElement(\"button\");\n          btn.className = \"option-btn\" + (userAnswers[currentIdx] === idx ? \" selected\" : \"\");\n          btn.innerHTML = \"<strong>\" + letters[idx] + \".</strong> \" + renderRichText(opt, \"option-img\");\n          btn.onclick = function() { userAnswers[currentIdx] = idx; renderQuestion(); };\n          optionsDiv.appendChild(btn);\n        });\n      } else if (q.type === \"DRAW\") {\n        optionsDiv.classList.add(\"hidden\");\n        essayBox.classList.add(\"hidden\");\n        drawBox.classList.remove(\"hidden\");\n        initDrawCanvasForCurrent();\n      } else {\n        optionsDiv.classList.add(\"hidden\");\n        drawBox.classList.add(\"hidden\");\n        essayBox.classList.remove(\"hidden\");\n        document.getElementById(\"essay-input\").value = userAnswers[currentIdx].text || \"\";\n        document.getElementById(\"essay-upload-note\").classList.toggle(\"hidden\", !q.allowUpload);\n      }\n\n      document.getElementById(\"prev-btn\").disabled = currentIdx === 0;\n      document.getElementById(\"next-btn\").textContent = currentIdx === activeQuestions.length - 1 ? \"N\u1ed9p b\u00e0i\" : \"Ti\u1ebfp theo\";\n      renderDots();\n    }\n\n    function saveEssayText() {\n      userAnswers[currentIdx].text = document.getElementById(\"essay-input\").value;\n      renderDots();\n    }\n\n    function prevQuestion() { if (currentIdx > 0) { currentIdx--; renderQuestion(); } }\n\n    function nextQuestion() {\n      if (currentIdx < activeQuestions.length - 1) {\n        currentIdx++;\n        renderQuestion();\n      } else {\n        const unanswered = activeQuestions.filter(function(_, i) { return !isAnswered(i); }).length;\n        const msg = unanswered > 0 ? \"B\u1ea1n c\u00f2n \" + unanswered + \" c\u00e2u ch\u01b0a tr\u1ea3 l\u1eddi. V\u1eabn n\u1ed9p b\u00e0i?\" : \"B\u1ea1n ch\u1eafc ch\u1eafn mu\u1ed1n n\u1ed9p b\u00e0i ch\u1ee9?\";\n        if (confirm(msg)) submitQuiz(false);\n      }\n    }\n\n    let drawColor = \"#dc2626\", drawSize = 4.5, isDrawing = false, currentStroke = null, canvasEventsBound = false;\n    function setDrawColor(color, btn) {\n      drawColor = color;\n      document.querySelectorAll(\".color-dot\").forEach(function(b){ b.classList.remove(\"active\"); });\n      if (btn) btn.classList.add(\"active\");\n    }\n    function setDrawSize(size, btn) {\n      drawSize = size;\n      document.querySelectorAll(\".size-btn\").forEach(function(b){ b.classList.remove(\"active\"); });\n      if (btn) btn.classList.add(\"active\");\n    }\n    function initDrawCanvasForCurrent() {\n      const q = activeQuestions[currentIdx], ans = userAnswers[currentIdx], canvas = document.getElementById(\"draw-canvas\");\n      if (!canvasEventsBound) { bindCanvasEvents(canvas); canvasEventsBound = true; }\n      if (q.image) {\n        if (ans.bgImage && ans.bgImage.complete && ans.bgImage.naturalWidth > 0) {\n          canvas.width = ans.width; canvas.height = ans.height; redrawCanvas(canvas, ans);\n        } else {\n          const img = new Image();\n          img.onload = function() {\n            const scale = img.naturalWidth > 680 ? (680 / img.naturalWidth) : 1;\n            ans.width = Math.round(img.naturalWidth * scale); ans.height = Math.round(img.naturalHeight * scale);\n            ans.bgImage = img; canvas.width = ans.width; canvas.height = ans.height; redrawCanvas(canvas, ans);\n          };\n          img.onerror = function() { ans.width = 680; ans.height = 400; ans.bgImage = null; canvas.width = 680; canvas.height = 400; redrawCanvas(canvas, ans); };\n          img.src = q.image;\n        }\n      } else {\n        ans.width = 680; ans.height = 400; ans.bgImage = null; canvas.width = 680; canvas.height = 400; redrawCanvas(canvas, ans);\n      }\n    }\n    function redrawCanvas(canvas, ans) {\n      const ctx = canvas.getContext(\"2d\");\n      ctx.fillStyle = \"#ffffff\"; ctx.fillRect(0, 0, canvas.width, canvas.height);\n      if (ans.bgImage && ans.bgImage.complete && ans.bgImage.naturalWidth > 0) ctx.drawImage(ans.bgImage, 0, 0, canvas.width, canvas.height);\n      ctx.lineCap = \"round\"; ctx.lineJoin = \"round\";\n      (ans.strokes || []).forEach(function(st) {\n        if (!st.points || !st.points.length) return;\n        ctx.strokeStyle = st.color; ctx.lineWidth = st.width; ctx.beginPath();\n        ctx.moveTo(st.points[0].x, st.points[0].y);\n        for (let i = 1; i < st.points.length; i++) ctx.lineTo(st.points[i].x, st.points[i].y);\n        if (st.points.length === 1) ctx.lineTo(st.points[0].x + 0.1, st.points[0].y + 0.1);\n        ctx.stroke();\n      });\n    }\n    function getCanvasPoint(canvas, e) {\n      const rect = canvas.getBoundingClientRect();\n      const cx = e.touches ? e.touches[0].clientX : e.clientX, cy = e.touches ? e.touches[0].clientY : e.clientY;\n      return { x: (cx - rect.left) * (canvas.width / rect.width), y: (cy - rect.top) * (canvas.height / rect.height) };\n    }\n    function bindCanvasEvents(canvas) {\n      const start = function(e) {\n        if (!activeQuestions[currentIdx] || activeQuestions[currentIdx].type !== \"DRAW\") return;\n        e.preventDefault(); isDrawing = true;\n        currentStroke = { color: drawColor, width: drawSize, points: [getCanvasPoint(canvas, e)] };\n        userAnswers[currentIdx].strokes.push(currentStroke);\n        redrawCanvas(canvas, userAnswers[currentIdx]); renderDots();\n      };\n      const move = function(e) {\n        if (!isDrawing || !currentStroke) return;\n        e.preventDefault(); currentStroke.points.push(getCanvasPoint(canvas, e));\n        redrawCanvas(canvas, userAnswers[currentIdx]);\n      };\n      const end = function() { isDrawing = false; currentStroke = null; };\n      canvas.addEventListener(\"mousedown\", start); canvas.addEventListener(\"mousemove\", move); window.addEventListener(\"mouseup\", end);\n      canvas.addEventListener(\"touchstart\", start, { passive: false }); canvas.addEventListener(\"touchmove\", move, { passive: false }); window.addEventListener(\"touchend\", end);\n    }\n    function undoDraw() { const ans = userAnswers[currentIdx]; if (!ans || !ans.strokes.length) return; ans.strokes.pop(); redrawCanvas(document.getElementById(\"draw-canvas\"), ans); renderDots(); }\n    function clearDraw() { const ans = userAnswers[currentIdx]; if (!ans) return; ans.strokes = []; redrawCanvas(document.getElementById(\"draw-canvas\"), ans); renderDots(); }\n    function renderDrawAnswerToDataUrl(ans) {\n      const off = document.createElement(\"canvas\"); off.width = ans.width || 680; off.height = ans.height || 400;\n      redrawCanvas(off, ans);\n      try { return off.toDataURL(\"image/png\"); } catch (e) { return \"\"; }\n    }\n\n    function submitQuiz(isAutoSubmit) {\n      if (isSubmitted) return;\n      isSubmitted = true;\n      isExamActive = false;\n      clearInterval(timerInterval);\n\n      const rawSpent = Math.round((Date.now() - startTime) / 1000);\n      const timeSpent = isAutoSubmit ? durationSeconds : Math.min(durationSeconds, Math.max(1, rawSpent));\n\n      document.getElementById(\"quiz-screen\").classList.add(\"hidden\");\n      document.getElementById(\"result-screen\").classList.remove(\"hidden\");\n      document.getElementById(\"auto-submit-banner\").classList.toggle(\"hidden\", !isAutoSubmit);\n      document.getElementById(\"result-user\").textContent =\n        userInfo.fullName + (userInfo.department ? \" - \" + userInfo.department : \"\") + \" | \" + CFG.level_name + \" (Offline)\";\n      document.getElementById(\"time-spent-display\").textContent =\n        \"\u23f1\ufe0f Th\u1eddi gian l\u00e0m b\u00e0i: \" + formatDurationVi(timeSpent) + \" / \" + Math.round(durationSeconds / 60) + \" ph\u00fat\" +\n        (isAutoSubmit ? \" (H\u1ebft gi\u1edd \u2014 T\u1ef1 \u0111\u1ed9ng n\u1ed9p)\" : \" (N\u1ed9p s\u1edbm)\");\n      const tabSumEl = document.getElementById(\"tab-switch-summary\");\n      if (tabSwitchCount > 0) {\n        tabSumEl.textContent = \"\u26a0\ufe0f S\u1ed1 l\u1ea7n r\u1eddi kh\u1ecfi m\u00e0n h\u00ecnh thi: \" + tabSwitchCount + \" l\u1ea7n\";\n        tabSumEl.classList.remove(\"hidden\");\n      } else {\n        tabSumEl.classList.add(\"hidden\");\n      }\n\n      let mcScore = 0, mcTotal = 0, essayCount = 0;\n      const details = activeQuestions.map(function(q, idx) {\n        if (q.type === \"MC\") {\n          mcTotal++;\n          const isCorrect = userAnswers[idx] === q.correct;\n          if (isCorrect) mcScore++;\n          return {\n            type: \"MC\", question: q.question, image: q.image || \"\",\n            chosen: userAnswers[idx] !== null ? q.options[userAnswers[idx]] : \"B\u1ecf tr\u1ed1ng\",\n            correctAnswer: q.options[q.correct], isCorrect: isCorrect, explanation: q.explanation\n          };\n        } else if (q.type === \"DRAW\") {\n          essayCount++;\n          const ans = userAnswers[idx];\n          const dataUrl = (ans.strokes && ans.strokes.length > 0) ? renderDrawAnswerToDataUrl(ans) : \"\";\n          return { type: \"DRAW\", question: q.question, image: q.image || \"\", drawingDataUrl: dataUrl, explanation: q.explanation };\n        } else {\n          essayCount++;\n          return { type: \"ESSAY\", question: q.question, image: q.image || \"\", essayText: userAnswers[idx].text || \"\", explanation: q.explanation };\n        }\n      });\n\n      document.getElementById(\"score-display\").textContent = mcTotal > 0 ? (mcScore + \" / \" + mcTotal) : \"\u0110\u00e3 n\u1ed9p\";\n      if (essayCount > 0) {\n        const note = document.getElementById(\"essay-note\");\n        note.textContent = \"Bao g\u1ed3m \" + essayCount + \" c\u00e2u t\u1ef1 lu\u1eadn (c\u1ea7n gi\u00e1m s\u00e1t vi\u00ean ch\u1ea5m \u0111i\u1ec3m).\";\n        note.classList.remove(\"hidden\");\n      }\n\n      const reviewSection = document.getElementById(\"review-section\");\n      if (CFG.show_explanation !== false) {\n        reviewSection.classList.remove(\"hidden\");\n        const reviewList = document.getElementById(\"review-list\");\n        reviewList.innerHTML = \"\";\n        details.forEach(function(item, idx) {\n          const div = document.createElement(\"div\");\n          const pLabel = item.type === \"DRAW\" ? (\"C\u00e2u \" + (idx + 1) + \" (V\u1ebd tr\u00ean h\u00ecnh): \") : (item.type === \"ESSAY\" ? (\"C\u00e2u \" + (idx + 1) + \" (T\u1ef1 lu\u1eadn): \") : (\"C\u00e2u \" + (idx + 1) + \": \"));\n          const qHtml = buildQuestionHtml(pLabel, item.question, item.type === \"DRAW\" ? \"\" : item.image, \"review-img\");\n          if (item.type === \"MC\") {\n            div.className = \"review-item \" + (item.isCorrect ? \"correct\" : \"wrong\");\n            div.innerHTML =\n              '<div class=\"review-q\">' + qHtml + '</div>' +\n              '<div class=\"review-ans\">B\u1ea1n ch\u1ecdn: <span class=\"' + (item.isCorrect ? 'text-success' : 'text-danger') + '\">' + renderRichText(item.chosen, 'review-inline-img') + ' ' + (item.isCorrect ? '\u2713' : '\u2717') + '</span></div>' +\n              (!item.isCorrect ? '<div class=\"review-ans\">\u0110\u00e1p \u00e1n \u0111\u00fang: <span class=\"text-success\">' + renderRichText(item.correctAnswer, 'review-inline-img') + '</span></div>' : '') +\n              (item.explanation ? '<div class=\"explanation\"><strong>Gi\u1ea3i th\u00edch:</strong> ' + renderRichText(item.explanation, 'review-inline-img') + '</div>' : '');\n          } else if (item.type === \"DRAW\") {\n            div.className = \"review-item draw\";\n            div.innerHTML =\n              '<div class=\"review-q\">' + qHtml + '</div>' +\n              '<div class=\"review-ans\"><strong>B\u00e0i v\u1ebd c\u1ee7a b\u1ea1n:</strong> ' + (item.drawingDataUrl ? '<br><img src=\"' + item.drawingDataUrl + '\" class=\"review-img\" alt=\"B\u00e0i v\u1ebd\" />' : '<em>(Ch\u01b0a v\u1ebd)</em>') + '</div>' +\n              (item.explanation ? '<div class=\"explanation\"><strong>G\u1ee3i \u00fd \u0111\u00e1p \u00e1n:</strong> ' + renderRichText(item.explanation, 'review-inline-img') + '</div>' : '');\n          } else {\n            div.className = \"review-item essay\";\n            div.innerHTML =\n              '<div class=\"review-q\">' + qHtml + '</div>' +\n              '<div class=\"review-ans\"><strong>B\u00e0i l\u00e0m:</strong> ' + (item.essayText ? escapeHtml(item.essayText).replace(/\\n/g, \"<br>\") : \"<em>(B\u1ecf tr\u1ed1ng)</em>\") + '</div>' +\n              (item.explanation ? '<div class=\"explanation\"><strong>G\u1ee3i \u00fd \u0111\u00e1p \u00e1n:</strong> ' + renderRichText(item.explanation, 'review-inline-img') + '</div>' : '');\n          }\n          reviewList.appendChild(div);\n        });\n      } else {\n        reviewSection.classList.add(\"hidden\");\n      }\n\n      finalSummary = {\n        time: new Date().toLocaleString(\"vi-VN\"),\n        fullName: userInfo.fullName,\n        department: userInfo.department,\n        level: CFG.level_name,\n        mcScore: mcScore,\n        mcTotal: mcTotal,\n        essayCount: essayCount,\n        timeSpent: timeSpent,\n        autoSubmitted: !!isAutoSubmit,\n        tabSwitches: tabSwitchCount,\n        details: details\n      };\n    }\n\n    function downloadResultCSV() {\n      if (!finalSummary) return;\n      const lines = [];\n      lines.push([\"Thoi_Gian\",\"Ho_Ten\",\"Bo_Phan\",\"Cap_Do\",\"Diem_TN\",\"Tong_TN\",\"So_Cau_Tu_Luan\",\"Thoi_Gian_Giay\",\"So_Lan_Roi_Tab\",\"Trang_Thai_Nop\"].join(\",\"));\n      lines.push([\n        finalSummary.time, finalSummary.fullName, finalSummary.department, finalSummary.level,\n        finalSummary.mcScore, finalSummary.mcTotal, finalSummary.essayCount, finalSummary.timeSpent, finalSummary.tabSwitches || 0,\n        finalSummary.autoSubmitted ? \"Het gio - Tu dong nop\" : \"Nop som\"\n      ].map(function(v){ return '\"' + String(v).replace(/\"/g, '\"\"') + '\"'; }).join(\",\"));\n      lines.push(\"\");\n      lines.push([\"STT\",\"Loai\",\"Cau_Hoi\",\"Tra_Loi\",\"Dap_An_Dung\",\"Ket_Qua\"].join(\",\"));\n      finalSummary.details.forEach(function(d, i) {\n        const cleanQ = String(d.question || \"\").replace(/\\[H[I\u00cc\u00cd\u1ec8\u0128\u1eca]NH\\]/gi, \"[H\u00ecnh \u1ea3nh]\");\n        const row = d.type === \"MC\"\n          ? [i+1, \"Trac nghiem\", cleanQ, d.chosen, d.correctAnswer, d.isCorrect ? \"Dung\" : \"Sai\"]\n          : (d.type === \"DRAW\" ? [i+1, \"Ve tren hinh\", cleanQ, d.drawingDataUrl ? \"Da ve (xem PDF/anh)\" : \"Chua ve\", \"\", \"Cho cham\"] : [i+1, \"Tu luan\", cleanQ, d.essayText, \"\", \"Cho cham\"]);\n        lines.push(row.map(function(v){ return '\"' + String(v).replace(/\"/g, '\"\"') + '\"'; }).join(\",\"));\n      });\n      const blob = new Blob([\"\\uFEFF\" + lines.join(\"\\n\")], { type: \"text/csv;charset=utf-8;\" });\n      const url = URL.createObjectURL(blob);\n      const a = document.createElement(\"a\");\n      a.href = url;\n      a.download = \"KetQua_Offline_\" + finalSummary.fullName.replace(/[^a-zA-Z0-9]/g, \"_\") + \".csv\";\n      a.click();\n      URL.revokeObjectURL(url);\n    }\n\n    function updateTabCounterBadge() {\n      const el = document.getElementById(\"tab-counter-badge\");\n      if (!el) return;\n      if (tabSwitchCount > 0) {\n        el.textContent = \"\u26a0\ufe0f R\u1eddi tab: \" + tabSwitchCount;\n        el.classList.add(\"warn\");\n      } else {\n        el.textContent = \"\ud83d\udc41\ufe0f R\u1eddi tab: 0\";\n        el.classList.remove(\"warn\");\n      }\n    }\n    function recordTabSwitch() {\n      if (!isExamActive || isSubmitted) return;\n      const now = Date.now();\n      if (now - lastSwitchAt < 1500) return;\n      lastSwitchAt = now;\n      tabSwitchCount++;\n      updateTabCounterBadge();\n      document.getElementById(\"tab-warn-text\").textContent =\n        \"\u26a0\ufe0f C\u1ea3nh b\u00e1o: H\u1ec7 th\u1ed1ng ph\u00e1t hi\u1ec7n b\u1ea1n v\u1eeba r\u1eddi kh\u1ecfi m\u00e0n h\u00ecnh thi (L\u1ea7n \" + tabSwitchCount + \"). S\u1ed1 l\u1ea7n r\u1eddi m\u00e0n h\u00ecnh s\u1ebd \u0111\u01b0\u1ee3c ghi nh\u1eadn v\u00e0o k\u1ebft qu\u1ea3 b\u00e0i n\u1ed9p!\";\n      document.getElementById(\"tab-warn-banner\").classList.remove(\"hidden\");\n    }\n    document.addEventListener(\"visibilitychange\", function() { if (document.hidden) recordTabSwitch(); });\n    window.addEventListener(\"blur\", function() { recordTabSwitch(); });\n    document.addEventListener(\"contextmenu\", function(e) { if (isExamActive && !isSubmitted) e.preventDefault(); });\n    document.addEventListener(\"copy\", function(e) {\n      if (!isExamActive || isSubmitted) return;\n      const tag = (e.target && e.target.tagName || \"\").toUpperCase();\n      if (tag !== \"INPUT\" && tag !== \"TEXTAREA\") e.preventDefault();\n    });\n    document.addEventListener(\"cut\", function(e) {\n      if (!isExamActive || isSubmitted) return;\n      const tag = (e.target && e.target.tagName || \"\").toUpperCase();\n      if (tag !== \"INPUT\" && tag !== \"TEXTAREA\") e.preventDefault();\n    });\n    document.addEventListener(\"dragstart\", function(e) { if (isExamActive && !isSubmitted) e.preventDefault(); });\n    document.addEventListener(\"keydown\", function(e) {\n      if (!isExamActive || isSubmitted) return;\n      const tag = (e.target && e.target.tagName || \"\").toUpperCase();\n      const isInput = tag === \"INPUT\" || tag === \"TEXTAREA\";\n      const key = (e.key || \"\").toLowerCase();\n      if (e.key === \"F12\") { e.preventDefault(); return; }\n      if (e.ctrlKey || e.metaKey) {\n        if (key === \"u\" || key === \"s\" || key === \"p\") { e.preventDefault(); return; }\n        if (e.shiftKey && (key === \"i\" || key === \"j\" || key === \"c\")) { e.preventDefault(); return; }\n        if (!isInput && (key === \"c\" || key === \"x\" || key === \"a\")) { e.preventDefault(); return; }\n      }\n    });\n  <\/script>\n</body>\n</html>";
+    const OFFLINE_TEMPLATE = "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>B\u00e0i Ki\u1ec3m Tra \u0110\u00e1nh Gi\u00e1 N\u0103ng L\u1ef1c (Offline)</title>\n  <style>\n    :root {\n      --primary: #4f46e5; --primary-hover: #4338ca; --bg: #f1f5f9; --card: #ffffff;\n      --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --success: #16a34a;\n      --success-bg: #f0fdf4; --success-border: #bbf7d0; --danger: #dc2626;\n      --danger-bg: #fef2f2; --warn-bg: #fffbeb; --warn-border: #fde68a;\n    }\n    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Arial, sans-serif; }\n    body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 20px 14px; min-height: 100vh; }\n    .container { width: 100%; max-width: 820px; background: var(--card); border-radius: 16px; box-shadow: 0 10px 30px rgba(15,23,42,0.07); padding: 28px; border: 1px solid var(--border); align-self: flex-start; }\n    h1 { margin: 0 0 6px; font-size: 24px; color: #1e293b; }\n    p.subtitle { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.5; }\n    .info-pill { display: inline-block; background: #eef2ff; color: var(--primary); font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 999px; margin-bottom: 18px; }\n    .form-group { margin-bottom: 16px; }\n    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #334155; }\n    input[type=\"text\"], input[type=\"password\"], select, textarea {\n      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 15px; outline: none; background: #fff;\n    }\n    textarea { min-height: 130px; resize: vertical; line-height: 1.5; }\n    .btn { width: 100%; padding: 13px 16px; border: none; border-radius: 10px; background: var(--primary); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }\n    .btn:hover { background: var(--primary-hover); }\n    .btn:disabled { background: #94a3b8; cursor: not-allowed; }\n    .btn-secondary { background: #e2e8f0; color: var(--text); }\n    .btn-success { background: var(--success); }\n    .btn-sm { width: auto; padding: 6px 10px; font-size: 13px; border-radius: 8px; }\n    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 8px; }\n    .badge { font-size: 12px; font-weight: 700; color: var(--primary); background: #eef2ff; padding: 5px 11px; border-radius: 999px; }\n    .badge-type { color: #0369a1; background: #e0f2fe; }\n    .timer { font-weight: 700; color: var(--danger); background: var(--danger-bg); padding: 6px 12px; border-radius: 999px; font-size: 14px; }\n    .q-nav-dots { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }\n    .dot { width: 32px; height: 32px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--muted); }\n    .dot.answered { background: #e0e7ff; border-color: var(--primary); color: var(--primary); }\n    .dot.current { background: var(--primary); border-color: var(--primary); color: #fff; }\n    .question-text { font-size: 17px; font-weight: 600; margin-bottom: 14px; line-height: 1.55; white-space: pre-line; }\n    .question-img { max-width: 100%; max-height: 360px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 16px; display: block; object-fit: contain; }\n    .options { display: grid; gap: 10px; margin-bottom: 22px; }\n    .option-btn { text-align: left; padding: 13px 15px; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; cursor: pointer; font-size: 15px; line-height: 1.45; display: flex; align-items: flex-start; gap: 10px; }\n    .option-btn:hover { border-color: var(--primary); background: #eef2ff; }\n    .option-btn.selected { border-color: var(--primary); background: #e0e7ff; font-weight: 600; }\n    .checkbox-mark { width: 18px; height: 18px; border-radius: 4px; border: 2px solid #94a3b8; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; font-size: 12px; color: #fff; background: #fff; }\n    .option-btn.selected .checkbox-mark { border-color: var(--primary); background: var(--primary); }\n    .match-row { display: grid; grid-template-columns: 70px 1fr; gap: 10px; align-items: center; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; background: #f8fafc; }\n    .order-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; }\n    .order-item-left { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 1.4; }\n    .order-num { width: 26px; height: 26px; border-radius: 999px; background: var(--primary); color: #fff; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }\n    .order-controls { display: flex; gap: 6px; flex-shrink: 0; }\n    .nav-btns { display: flex; gap: 12px; margin-top: 16px; }\n    .score-box { text-align: center; padding: 24px; background: var(--success-bg); border: 1px solid var(--success-border); border-radius: 12px; margin-bottom: 16px; }\n    .score-number { font-size: 40px; font-weight: 800; color: var(--success); }\n    .review-title { font-size: 18px; font-weight: 700; margin: 24px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }\n    .review-item { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }\n    .review-item.correct { border-left: 5px solid var(--success); background: #f8fafc; }\n    .review-item.wrong { border-left: 5px solid var(--danger); background: #fffdfd; }\n    .review-item.essay { border-left: 5px solid #0284c7; background: #f8fafc; }\n    .review-q { font-weight: 600; margin-bottom: 8px; line-height: 1.45; white-space: pre-line; }\n    .review-ans { font-size: 14px; margin: 4px 0; }\n    .text-success { color: var(--success); font-weight: 600; }\n    .text-danger { color: var(--danger); font-weight: 600; }\n    .explanation { margin-top: 10px; padding: 10px 12px; background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 8px; font-size: 14px; color: #78350f; line-height: 1.45; }\n    .action-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }\n    .action-row .btn { width: auto; padding: 10px 18px; font-size: 14px; }\n    .hint { font-size: 13px; color: var(--muted); margin-bottom: 10px; }\n    .hidden { display: none !important; }\n    @media print { .action-row, .nav-btns { display: none !important; } body { background: #fff; padding: 0; } .container { box-shadow: none; border: none; } }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <div id=\"start-screen\">\n      <h1>B\u00e0i Ki\u1ec3m Tra \u0110\u00e1nh Gi\u00e1 N\u0103ng L\u1ef1c</h1>\n      <p class=\"subtitle\">Ch\u1ebf \u0111\u1ed9 l\u00e0m b\u00e0i tr\u1ef1c ti\u1ebfp tr\u00ean m\u00e1y (Offline) \u2014 h\u1ed7 tr\u1ee3 \u0111\u1ee7 6 d\u1ea1ng c\u00e2u h\u1ecfi (MC, MR, TF, MATCH, SHORT, ORDER) v\u00e0 T\u1ef1 lu\u1eadn (ESSAY).</p>\n      <div class=\"info-pill\" id=\"exam-meta\">\u0110ang kh\u1edfi t\u1ea1o \u0111\u1ec1 thi...</div>\n      <div class=\"form-group\"><label for=\"fullName\">H\u1ecd v\u00e0 t\u00ean *</label><input type=\"text\" id=\"fullName\" placeholder=\"Nh\u1eadp h\u1ecd v\u00e0 t\u00ean \u0111\u1ea7y \u0111\u1ee7 c\u1ee7a b\u1ea1n\" /></div>\n      <div class=\"form-group\"><label for=\"department\">B\u1ed9 ph\u1eadn / Nh\u00f3m (kh\u00f4ng b\u1eaft bu\u1ed9c)</label><input type=\"text\" id=\"department\" placeholder=\"V\u00ed d\u1ee5: SGN Clearance / Broker / \u1ee8ng vi\u00ean\" /></div>\n      <div class=\"form-group hidden\" id=\"pin-group\"><label for=\"accessPin\">M\u00e3 PIN v\u00e0o thi *</label><input type=\"password\" id=\"accessPin\" placeholder=\"Nh\u1eadp m\u00e3 PIN do ng\u01b0\u1eddi qu\u1ea3n tr\u1ecb cung c\u1ea5p\" /></div>\n      <button class=\"btn\" onclick=\"startQuiz()\">B\u1eaft \u0111\u1ea7u l\u00e0m b\u00e0i</button>\n    </div>\n\n    <div id=\"quiz-screen\" class=\"hidden\">\n      <div class=\"top-bar\">\n        <div style=\"display:flex; align-items:center; gap:8px; flex-wrap:wrap;\">\n          <span class=\"badge\" id=\"active-level-badge\">Offline</span>\n          <span class=\"badge badge-type\" id=\"q-type-badge\">MC</span>\n          <span id=\"progress\" style=\"font-weight:600; color:var(--muted); font-size:14px;\">C\u00e2u 1 / 1</span>\n        </div>\n        <span class=\"timer\" id=\"timer\">15:00</span>\n      </div>\n      <div class=\"q-nav-dots\" id=\"q-nav-dots\"></div>\n      <div class=\"question-text\" id=\"question-text\"></div>\n      <img id=\"question-img\" class=\"question-img hidden\" alt=\"H\u00ecnh minh h\u1ecda c\u00e2u h\u1ecfi\" />\n      <div id=\"answer-area\"></div>\n      <div class=\"nav-btns\">\n        <button class=\"btn btn-secondary\" id=\"prev-btn\" onclick=\"prevQuestion()\">Quay l\u1ea1i</button>\n        <button class=\"btn\" id=\"next-btn\" onclick=\"nextQuestion()\">Ti\u1ebfp theo</button>\n      </div>\n    </div>\n\n    <div id=\"result-screen\" class=\"hidden\">\n      <h1 style=\"text-align:center;\">Ho\u00e0n th\u00e0nh b\u00e0i ki\u1ec3m tra!</h1>\n      <p class=\"subtitle\" style=\"text-align:center;\" id=\"result-user\"></p>\n      <div class=\"score-box\">\n        <div style=\"font-size:14px; color:var(--muted); margin-bottom:4px;\">\u0110i\u1ec3m tr\u1eafc nghi\u1ec7m c\u1ee7a b\u1ea1n</div>\n        <div class=\"score-number\" id=\"score-display\">0 / 0</div>\n        <div id=\"essay-note\" class=\"hidden\" style=\"margin-top:8px; font-size:13px; color:#0369a1; font-weight:600;\"></div>\n      </div>\n      <div class=\"action-row\">\n        <button class=\"btn btn-success\" onclick=\"downloadResultCSV()\">T\u1ea3i k\u1ebft qu\u1ea3 Excel (.csv)</button>\n        <button class=\"btn btn-secondary\" onclick=\"window.print()\">In / L\u01b0u PDF k\u1ebft qu\u1ea3</button>\n      </div>\n      <div id=\"review-section\">\n        <div class=\"review-title\">\u0110\u00e1p \u00e1n & Gi\u1ea3i th\u00edch chi ti\u1ebft</div>\n        <div id=\"review-list\"></div>\n      </div>\n    </div>\n  </div>\n  <script>\n    const RAW_DATA = \"__ENCODED_PAYLOAD__\";\n    const PACK = JSON.parse(decodeURIComponent(escape(atob(RAW_DATA))));\n    const CFG = PACK.config;\n    const BANK = PACK.questions;\n    const LETTERS = [\"A\", \"B\", \"C\", \"D\"];\n    const TYPE_LABELS = { MC: \"Nhi\u1ec1u l\u1ef1a ch\u1ecdn (MC)\", MR: \"Ch\u1ecdn nhi\u1ec1u \u0111\u00e1p \u00e1n (MR)\", TF: \"\u0110\u00fang / Sai (TF)\", MATCH: \"Gh\u00e9p n\u1ed1i (MATCH)\", SHORT: \"\u0110i\u1ec1n khuy\u1ebft (SHORT)\", ORDER: \"S\u1eafp x\u1ebfp th\u1ee9 t\u1ef1 (ORDER)\", ESSAY: \"T\u1ef1 lu\u1eadn (ESSAY)\" };\n\n    let activeQuestions = [], userAnswers = [], currentIdx = 0, timeLeft = (CFG.duration_minutes || 15) * 60, timerInterval = null, startTime = null, userInfo = { fullName: \"\", department: \"\" }, finalSummary = null;\n\n    (function init() {\n      const countText = CFG.num_questions > 0 && CFG.num_questions < BANK.length ? CFG.num_questions + \" c\u00e2u ng\u1eabu nhi\u00ean\" : BANK.length + \" c\u00e2u h\u1ecfi\";\n      document.getElementById(\"exam-meta\").textContent = CFG.level_name + \" \u2022 \" + (CFG.duration_minutes || 15) + \" ph\u00fat \u2022 \" + countText;\n      if (CFG.access_pin && CFG.access_pin.trim() !== \"\") document.getElementById(\"pin-group\").classList.remove(\"hidden\");\n    })();\n\n    function shuffle(a){ const r=a.slice(); for(let i=r.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [r[i],r[j]]=[r[j],r[i]]; } return r; }\n\n    function startQuiz() {\n      const nameInput = document.getElementById(\"fullName\").value.trim();\n      if (!nameInput) return alert(\"Vui l\u00f2ng nh\u1eadp H\u1ecd v\u00e0 t\u00ean \u0111\u1ec3 b\u1eaft \u0111\u1ea7u!\");\n      if (CFG.access_pin && CFG.access_pin.trim() !== \"\" && document.getElementById(\"accessPin\").value.trim() !== CFG.access_pin.trim()) return alert(\"M\u00e3 PIN kh\u00f4ng ch\u00ednh x\u00e1c!\");\n      userInfo.fullName = nameInput;\n      userInfo.department = document.getElementById(\"department\").value.trim();\n\n      let picked = shuffle(BANK);\n      if (CFG.num_questions > 0 && CFG.num_questions < picked.length) picked = picked.slice(0, CFG.num_questions);\n\n      activeQuestions = picked.map(function(q) {\n        if (q.type === \"MC\") {\n          const correctText = q.options[q.correct];\n          const shuffledOpts = shuffle(q.options);\n          return Object.assign({}, q, { options: shuffledOpts, correct: shuffledOpts.indexOf(correctText) });\n        }\n        if (q.type === \"MR\") return Object.assign({}, q, { displayOptions: shuffle(q.options) });\n        if (q.type === \"ORDER\") return Object.assign({}, q, { initialOrder: shuffle(q.options.map(function(o){return o.letter;})) });\n        return q;\n      });\n\n      userAnswers = activeQuestions.map(function(q) {\n        if (q.type === \"MC\" || q.type === \"TF\") return null;\n        if (q.type === \"MR\") return [];\n        if (q.type === \"MATCH\") return {};\n        if (q.type === \"SHORT\") return \"\";\n        if (q.type === \"ORDER\") return q.initialOrder.slice();\n        return { text: \"\" };\n      });\n\n      currentIdx = 0; timeLeft = (CFG.duration_minutes || 15) * 60;\n      document.getElementById(\"active-level-badge\").textContent = CFG.level_name;\n      document.getElementById(\"start-screen\").classList.add(\"hidden\");\n      document.getElementById(\"quiz-screen\").classList.remove(\"hidden\");\n      startTime = Date.now();\n      renderQuestion();\n      startTimer();\n    }\n\n    function startTimer() {\n      updateTimerDisplay();\n      timerInterval = setInterval(function() {\n        timeLeft--; updateTimerDisplay();\n        if (timeLeft <= 0) { clearInterval(timerInterval); alert(\"\u0110\u00e3 h\u1ebft th\u1eddi gian l\u00e0m b\u00e0i!\"); submitQuiz(); }\n      }, 1000);\n    }\n    function updateTimerDisplay() {\n      document.getElementById(\"timer\").textContent = String(Math.floor(timeLeft/60)).padStart(2,\"0\") + \":\" + String(timeLeft%60).padStart(2,\"0\");\n    }\n\n    function isAnswered(idx) {\n      const q = activeQuestions[idx], ans = userAnswers[idx];\n      if (q.type === \"MC\" || q.type === \"TF\") return ans !== null;\n      if (q.type === \"MR\") return Array.isArray(ans) && ans.length > 0;\n      if (q.type === \"MATCH\") return q.matchKeys.every(function(k){ return ans && ans[k]; });\n      if (q.type === \"SHORT\") return typeof ans === \"string\" && ans.trim() !== \"\";\n      if (q.type === \"ORDER\") return true;\n      return ans.text && ans.text.trim() !== \"\";\n    }\n\n    function renderDots() {\n      const d = document.getElementById(\"q-nav-dots\"); d.innerHTML = \"\";\n      activeQuestions.forEach(function(_, i) {\n        const b = document.createElement(\"button\");\n        b.className = \"dot\" + (i === currentIdx ? \" current\" : (isAnswered(i) ? \" answered\" : \"\"));\n        b.textContent = i + 1; b.onclick = function() { currentIdx = i; renderQuestion(); };\n        d.appendChild(b);\n      });\n    }\n\n    function renderQuestion() {\n      const q = activeQuestions[currentIdx];\n      document.getElementById(\"progress\").textContent = \"C\u00e2u \" + (currentIdx + 1) + \" / \" + activeQuestions.length;\n      document.getElementById(\"question-text\").textContent = \"C\u00e2u \" + (currentIdx + 1) + \": \" + q.question;\n      document.getElementById(\"q-type-badge\").textContent = TYPE_LABELS[q.type] || q.type;\n      const imgEl = document.getElementById(\"question-img\");\n      if (q.image) { imgEl.src = q.image; imgEl.classList.remove(\"hidden\"); } else { imgEl.classList.add(\"hidden\"); imgEl.src = \"\"; }\n\n      const area = document.getElementById(\"answer-area\"); area.innerHTML = \"\";\n      if (q.type === \"MC\" || q.type === \"TF\") {\n        const w = document.createElement(\"div\"); w.className = \"options\";\n        q.options.forEach(function(opt, i) {\n          const btn = document.createElement(\"button\");\n          btn.className = \"option-btn\" + (userAnswers[currentIdx] === i ? \" selected\" : \"\");\n          btn.innerHTML = \"<strong>\" + LETTERS[i] + \".</strong> <span>\" + opt + \"</span>\";\n          btn.onclick = function() { userAnswers[currentIdx] = i; renderQuestion(); };\n          w.appendChild(btn);\n        });\n        area.appendChild(w);\n      } else if (q.type === \"MR\") {\n        const h = document.createElement(\"div\"); h.className = \"hint\"; h.textContent = \"Ch\u1ecdn T\u1ea4T C\u1ea2 c\u00e1c \u0111\u00e1p \u00e1n \u0111\u00fang:\"; area.appendChild(h);\n        const w = document.createElement(\"div\"); w.className = \"options\";\n        q.displayOptions.forEach(function(o) {\n          const sel = userAnswers[currentIdx].indexOf(o.letter) >= 0;\n          const btn = document.createElement(\"button\");\n          btn.className = \"option-btn\" + (sel ? \" selected\" : \"\");\n          btn.innerHTML = '<span class=\"checkbox-mark\">' + (sel ? \"\u2713\" : \"\") + '</span><span>' + o.text + '</span>';\n          btn.onclick = function() {\n            const arr = userAnswers[currentIdx], p = arr.indexOf(o.letter);\n            if (p >= 0) arr.splice(p, 1); else arr.push(o.letter);\n            renderQuestion();\n          };\n          w.appendChild(btn);\n        });\n        area.appendChild(w);\n      } else if (q.type === \"MATCH\") {\n        const h = document.createElement(\"div\"); h.className = \"hint\"; h.textContent = \"Ch\u1ecdn \u0111\u00e1p \u00e1n t\u01b0\u01a1ng \u1ee9ng (A/B/C/D) cho t\u1eebng m\u1ee5c:\"; area.appendChild(h);\n        const w = document.createElement(\"div\"); w.className = \"options\";\n        q.matchKeys.forEach(function(k) {\n          const row = document.createElement(\"div\"); row.className = \"match-row\";\n          const lbl = document.createElement(\"div\"); lbl.innerHTML = \"<strong>M\u1ee5c \" + k + \"</strong>\";\n          const s = document.createElement(\"select\");\n          s.innerHTML = '<option value=\"\">-- Ch\u1ecdn \u0111\u00e1p \u00e1n gh\u00e9p n\u1ed1i --</option>' + q.options.map(function(o){\n            return '<option value=\"' + o.letter + '\"' + (userAnswers[currentIdx][k] === o.letter ? ' selected' : '') + '>' + o.text + '</option>';\n          }).join(\"\");\n          s.onchange = function() { userAnswers[currentIdx][k] = s.value; renderDots(); };\n          row.appendChild(lbl); row.appendChild(s); w.appendChild(row);\n        });\n        area.appendChild(w);\n      } else if (q.type === \"SHORT\") {\n        const fg = document.createElement(\"div\"); fg.className = \"form-group\";\n        fg.innerHTML = '<label>Nh\u1eadp \u0111\u00e1p \u00e1n ng\u1eafn / t\u1eeb kh\u00f3a \u0111i\u1ec1n khuy\u1ebft:</label>';\n        const inp = document.createElement(\"input\"); inp.type = \"text\"; inp.placeholder = \"G\u00f5 c\u00e2u tr\u1ea3 l\u1eddi ng\u1eafn t\u1ea1i \u0111\u00e2y...\";\n        inp.value = userAnswers[currentIdx] || \"\";\n        inp.oninput = function() { userAnswers[currentIdx] = inp.value; renderDots(); };\n        fg.appendChild(inp); area.appendChild(fg);\n      } else if (q.type === \"ORDER\") {\n        const h = document.createElement(\"div\"); h.className = \"hint\"; h.textContent = \"D\u00f9ng n\u00fat \u2191 / \u2193 \u0111\u1ec3 s\u1eafp x\u1ebfp theo \u0111\u00fang th\u1ee9 t\u1ef1:\"; area.appendChild(h);\n        const w = document.createElement(\"div\"); w.className = \"options\";\n        const cur = userAnswers[currentIdx];\n        cur.forEach(function(lt, pos) {\n          const o = q.options.find(function(x){ return x.letter === lt; }) || { letter: lt, text: lt };\n          const item = document.createElement(\"div\"); item.className = \"order-item\";\n          const left = document.createElement(\"div\"); left.className = \"order-item-left\";\n          left.innerHTML = '<span class=\"order-num\">' + (pos + 1) + '</span><span>' + o.text + '</span>';\n          const ctrls = document.createElement(\"div\"); ctrls.className = \"order-controls\";\n          const up = document.createElement(\"button\"); up.className = \"btn btn-secondary btn-sm\"; up.textContent = \"\u2191\"; up.disabled = pos === 0;\n          up.onclick = function() { const t = cur[pos-1]; cur[pos-1] = cur[pos]; cur[pos] = t; renderQuestion(); };\n          const dn = document.createElement(\"button\"); dn.className = \"btn btn-secondary btn-sm\"; dn.textContent = \"\u2193\"; dn.disabled = pos === cur.length - 1;\n          dn.onclick = function() { const t = cur[pos+1]; cur[pos+1] = cur[pos]; cur[pos] = t; renderQuestion(); };\n          ctrls.appendChild(up); ctrls.appendChild(dn); item.appendChild(left); item.appendChild(ctrls); w.appendChild(item);\n        });\n        area.appendChild(w);\n      } else {\n        const fg = document.createElement(\"div\"); fg.className = \"form-group\";\n        fg.innerHTML = '<label>Nh\u1eadp c\u00e2u tr\u1ea3 l\u1eddi c\u1ee7a b\u1ea1n:</label>';\n        const ta = document.createElement(\"textarea\"); ta.placeholder = \"G\u00f5 n\u1ed9i dung b\u00e0i l\u00e0m t\u1ea1i \u0111\u00e2y...\";\n        ta.value = userAnswers[currentIdx].text || \"\";\n        ta.oninput = function() { userAnswers[currentIdx].text = ta.value; renderDots(); };\n        fg.appendChild(ta); area.appendChild(fg);\n      }\n      document.getElementById(\"prev-btn\").disabled = currentIdx === 0;\n      document.getElementById(\"next-btn\").textContent = currentIdx === activeQuestions.length - 1 ? \"N\u1ed9p b\u00e0i\" : \"Ti\u1ebfp theo\";\n      renderDots();\n    }\n\n    function prevQuestion() { if (currentIdx > 0) { currentIdx--; renderQuestion(); } }\n    function nextQuestion() {\n      if (currentIdx < activeQuestions.length - 1) { currentIdx++; renderQuestion(); }\n      else {\n        const u = activeQuestions.filter(function(_, i){ return !isAnswered(i); }).length;\n        if (confirm(u > 0 ? \"B\u1ea1n c\u00f2n \" + u + \" c\u00e2u ch\u01b0a tr\u1ea3 l\u1eddi. V\u1eabn n\u1ed9p b\u00e0i?\" : \"B\u1ea1n ch\u1eafc ch\u1eafn mu\u1ed1n n\u1ed9p b\u00e0i ch\u1ee9?\")) submitQuiz();\n      }\n    }\n\n    function submitQuiz() {\n      clearInterval(timerInterval);\n      const timeSpent = Math.round((Date.now() - startTime) / 1000);\n      document.getElementById(\"quiz-screen\").classList.add(\"hidden\");\n      document.getElementById(\"result-screen\").classList.remove(\"hidden\");\n      document.getElementById(\"result-user\").textContent = userInfo.fullName + (userInfo.department ? \" - \" + userInfo.department : \"\") + \" | \" + CFG.level_name + \" (Offline)\";\n\n      let autoScore = 0, autoTotal = 0, essayCount = 0;\n      const details = activeQuestions.map(function(q, idx) {\n        const ans = userAnswers[idx];\n        if (q.type === \"ESSAY\") {\n          essayCount++;\n          return { type: \"ESSAY\", question: q.question, essayText: ans.text || \"\", explanation: q.explanation };\n        }\n        autoTotal++;\n        if (q.type === \"MC\" || q.type === \"TF\") {\n          const ok = ans === q.correct; if (ok) autoScore++;\n          return { type: q.type, question: q.question, chosen: ans !== null ? q.options[ans] : \"B\u1ecf tr\u1ed1ng\", correctAnswer: q.options[q.correct], isCorrect: ok, explanation: q.explanation };\n        }\n        if (q.type === \"MR\") {\n          const ok = (ans || []).slice().sort().join(\",\") === q.correctLetters.slice().sort().join(\",\");\n          if (ok) autoScore++;\n          const fmt = function(a){ return a.length ? a.map(function(lt){ const o = q.options.find(function(x){return x.letter===lt;}); return o ? o.text : lt; }).join(\" | \") : \"B\u1ecf tr\u1ed1ng\"; };\n          return { type: \"MR\", question: q.question, chosen: fmt(ans || []), correctAnswer: fmt(q.correctLetters), isCorrect: ok, explanation: q.explanation };\n        }\n        if (q.type === \"MATCH\") {\n          const ok = q.matchKeys.every(function(k){ return ans && ans[k] === q.correctMap[k]; });\n          if (ok) autoScore++;\n          return { type: \"MATCH\", question: q.question, chosen: q.matchKeys.map(function(k){return k+\"-\"+((ans&&ans[k])?ans[k]:\"?\");}).join(\", \"), correctAnswer: q.matchKeys.map(function(k){return k+\"-\"+(q.correctMap[k]||\"?\");}).join(\", \"), isCorrect: ok, explanation: q.explanation };\n        }\n        if (q.type === \"SHORT\") {\n          const un = String(ans || \"\").trim().toLowerCase().replace(/\\s+/g, \" \");\n          const vl = q.correctText.split(/[|;]/).map(function(s){return s.trim().toLowerCase().replace(/\\s+/g,\" \");}).filter(Boolean);\n          const ok = un !== \"\" && vl.indexOf(un) >= 0; if (ok) autoScore++;\n          return { type: \"SHORT\", question: q.question, chosen: String(ans || \"\").trim() || \"B\u1ecf tr\u1ed1ng\", correctAnswer: q.correctText, isCorrect: ok, explanation: q.explanation };\n        }\n        const cs = (ans || []).join(\" -> \"), rs = q.correctOrder.join(\" -> \"), ok = cs === rs;\n        if (ok) autoScore++;\n        return { type: \"ORDER\", question: q.question, chosen: cs, correctAnswer: rs, isCorrect: ok, explanation: q.explanation };\n      });\n\n      document.getElementById(\"score-display\").textContent = autoTotal > 0 ? (autoScore + \" / \" + autoTotal) : \"\u0110\u00e3 n\u1ed9p\";\n      if (essayCount > 0) {\n        const n = document.getElementById(\"essay-note\"); n.textContent = \"Bao g\u1ed3m \" + essayCount + \" c\u00e2u t\u1ef1 lu\u1eadn (c\u1ea7n gi\u00e1m s\u00e1t vi\u00ean ch\u1ea5m \u0111i\u1ec3m).\"; n.classList.remove(\"hidden\");\n      }\n\n      const rev = document.getElementById(\"review-section\");\n      if (CFG.show_explanation !== false) {\n        rev.classList.remove(\"hidden\");\n        const rl = document.getElementById(\"review-list\"); rl.innerHTML = \"\";\n        details.forEach(function(item, i) {\n          const div = document.createElement(\"div\");\n          if (item.type === \"ESSAY\") {\n            div.className = \"review-item essay\";\n            div.innerHTML = '<div class=\"review-q\">C\u00e2u ' + (i+1) + ' (T\u1ef1 lu\u1eadn): ' + item.question + '</div><div class=\"review-ans\"><strong>B\u00e0i l\u00e0m:</strong> ' + (item.essayText ? item.essayText.replace(/\\n/g,\"<br>\") : \"<em>(B\u1ecf tr\u1ed1ng)</em>\") + '</div>' + (item.explanation ? '<div class=\"explanation\"><strong>G\u1ee3i \u00fd \u0111\u00e1p \u00e1n:</strong> ' + item.explanation + '</div>' : '');\n          } else {\n            div.className = \"review-item \" + (item.isCorrect ? \"correct\" : \"wrong\");\n            div.innerHTML = '<div class=\"review-q\">C\u00e2u ' + (i+1) + ' [' + item.type + ']: ' + item.question + '</div><div class=\"review-ans\">B\u1ea1n tr\u1ea3 l\u1eddi: <span class=\"' + (item.isCorrect ? 'text-success' : 'text-danger') + '\">' + item.chosen + ' ' + (item.isCorrect ? '\u2713' : '\u2717') + '</span></div>' + (!item.isCorrect ? '<div class=\"review-ans\">\u0110\u00e1p \u00e1n \u0111\u00fang: <span class=\"text-success\">' + item.correctAnswer + '</span></div>' : '') + (item.explanation ? '<div class=\"explanation\"><strong>Gi\u1ea3i th\u00edch:</strong> ' + item.explanation + '</div>' : '');\n          }\n          rl.appendChild(div);\n        });\n      } else { rev.classList.add(\"hidden\"); }\n\n      finalSummary = { time: new Date().toLocaleString(\"vi-VN\"), fullName: userInfo.fullName, department: userInfo.department, level: CFG.level_name, mcScore: autoScore, mcTotal: autoTotal, essayCount: essayCount, timeSpent: timeSpent, details: details };\n    }\n\n    function downloadResultCSV() {\n      if (!finalSummary) return;\n      const lines = [\n        [\"Thoi_Gian\",\"Ho_Ten\",\"Bo_Phan\",\"Cap_Do\",\"Diem_TN\",\"Tong_TN\",\"So_Cau_Tu_Luan\",\"Thoi_Gian_Giay\"].join(\",\"),\n        [finalSummary.time, finalSummary.fullName, finalSummary.department, finalSummary.level, finalSummary.mcScore, finalSummary.mcTotal, finalSummary.essayCount, finalSummary.timeSpent].map(function(v){return '\"'+String(v).replace(/\"/g,'\"\"')+'\"';}).join(\",\"),\n        \"\",\n        [\"STT\",\"Loai\",\"Cau_Hoi\",\"Tra_Loi\",\"Dap_An_Dung\",\"Ket_Qua\"].join(\",\")\n      ];\n      finalSummary.details.forEach(function(d, i) {\n        const row = d.type === \"ESSAY\" ? [i+1, \"ESSAY\", d.question, d.essayText, \"\", \"Cho cham\"] : [i+1, d.type, d.question, d.chosen, d.correctAnswer, d.isCorrect ? \"Dung\" : \"Sai\"];\n        lines.push(row.map(function(v){return '\"'+String(v).replace(/\"/g,'\"\"')+'\"';}).join(\",\"));\n      });\n      const blob = new Blob([\"\\uFEFF\" + lines.join(\"\\n\")], { type: \"text/csv;charset=utf-8;\" });\n      const url = URL.createObjectURL(blob); const a = document.createElement(\"a\"); a.href = url;\n      a.download = \"KetQua_Offline_\" + finalSummary.fullName.replace(/[^a-zA-Z0-9]/g, \"_\") + \".csv\"; a.click(); URL.revokeObjectURL(url);\n    }\n  <\\/script>\n</body>\n</html>";
+    const LETTERS = ["A", "B", "C", "D"];
 
-    let excelFiles = [];
-    let imageFiles = [];
-    let configsData = [];
-    let resultsData = [];
+    let excelFiles = [], imageFiles = [], configsData = [], resultsData = [];
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.remove("hidden");
-      setTimeout(() => t.classList.add("hidden"), 3500);
-    }
-
-    function sanitizeFilename(name) {
-      return name
-        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-        .replace(/đ/g, "d").replace(/Đ/g, "D")
-        .replace(/[^a-zA-Z0-9._-]/g, "_");
-    }
+    function showToast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.remove("hidden"); setTimeout(() => t.classList.add("hidden"), 3500); }
+    function sanitizeFilename(name) { return name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^a-zA-Z0-9._-]/g, "_"); }
 
     async function checkSession() {
       const { data: { session } } = await sb.auth.getSession();
-      if (session) {
-        showDashboard(session.user.email);
-      } else {
-        document.getElementById("login-screen").classList.remove("hidden");
-        document.getElementById("dashboard-screen").classList.add("hidden");
-      }
+      if (session) showDashboard(session.user.email);
+      else { document.getElementById("login-screen").classList.remove("hidden"); document.getElementById("dashboard-screen").classList.add("hidden"); }
     }
-
     async function loginAdmin() {
       const email = document.getElementById("adminEmail").value.trim();
       const password = document.getElementById("adminPassword").value;
-      const errEl = document.getElementById("login-error");
-      errEl.textContent = "";
+      const errEl = document.getElementById("login-error"); errEl.textContent = "";
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        errEl.textContent = "Đăng nhập thất bại: " + error.message;
-        return;
-      }
+      if (error) { errEl.textContent = "Đăng nhập thất bại: " + error.message; return; }
       showDashboard(data.user.email);
     }
-
-    async function logoutAdmin() {
-      await sb.auth.signOut();
-      location.reload();
-    }
-
+    async function logoutAdmin() { await sb.auth.signOut(); location.reload(); }
     async function showDashboard(email) {
       document.getElementById("login-screen").classList.add("hidden");
       document.getElementById("dashboard-screen").classList.remove("hidden");
       document.getElementById("admin-email-label").textContent = "Đang đăng nhập: " + email;
-      await loadLibrary();
-      await loadConfigs();
-      await loadResults();
+      await loadLibrary(); await loadConfigs(); await loadResults();
     }
-
     function switchTab(tabName, btnEl) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       btnEl.classList.add("active");
-      ["configs", "library", "results"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
-      });
+      ["configs", "library", "results"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName));
     }
 
     async function loadLibrary() {
       const { data: exList } = await sb.storage.from("exam-library").list("", { sortBy: { column: "created_at", order: "desc" } });
-      excelFiles = (exList || []).filter(f => f.name && !f.name.startsWith("."));
-      renderExcelTable();
-
+      excelFiles = (exList || []).filter(f => f.name && !f.name.startsWith(".")); renderExcelTable();
       const { data: imgList } = await sb.storage.from("exam-images").list("", { sortBy: { column: "created_at", order: "desc" } });
-      imageFiles = (imgList || []).filter(f => f.name && !f.name.startsWith("."));
-      renderImageTable();
+      imageFiles = (imgList || []).filter(f => f.name && !f.name.startsWith(".")); renderImageTable();
     }
-
     function renderExcelTable() {
       const tbody = document.getElementById("excel-list-body");
-      if (excelFiles.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="3" style="color:var(--muted); text-align:center;">Chưa có file Excel nào. Hãy tải file đề thi mẫu lên!</td></tr>`;
-        return;
-      }
+      if (excelFiles.length === 0) { tbody.innerHTML = `<tr><td colspan="3" style="color:var(--muted); text-align:center;">Chưa có file Excel nào.</td></tr>`; return; }
       tbody.innerHTML = excelFiles.map(f => {
         const url = `${SUPABASE_URL}/storage/v1/object/public/exam-library/${encodeURIComponent(f.name)}`;
         const dt = f.updated_at ? new Date(f.updated_at).toLocaleString("vi-VN") : "";
-        return `<tr>
-          <td><strong>${escapeHtml(f.name)}</strong></td>
-          <td>${dt}</td>
-          <td>
-            <a href="${url}" class="btn btn-secondary btn-sm" style="text-decoration:none;">Tải về</a>
-            <button class="btn btn-danger btn-sm" onclick="deleteFile('exam-library','${f.name}')">Xóa</button>
-          </td>
-        </tr>`;
+        return `<tr><td><strong>${f.name}</strong></td><td>${dt}</td><td><a href="${url}" class="btn btn-secondary btn-sm" style="text-decoration:none;">Tải về</a> <button class="btn btn-danger btn-sm" onclick="deleteFile('exam-library','${f.name}')">Xóa</button></td></tr>`;
       }).join("");
     }
-
     function renderImageTable() {
       const tbody = document.getElementById("image-list-body");
-      if (imageFiles.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="3" style="color:var(--muted); text-align:center;">Chưa có ảnh câu hỏi nào.</td></tr>`;
-        return;
-      }
+      if (imageFiles.length === 0) { tbody.innerHTML = `<tr><td colspan="3" style="color:var(--muted); text-align:center;">Chưa có ảnh câu hỏi nào.</td></tr>`; return; }
       tbody.innerHTML = imageFiles.map(f => {
         const url = `${SUPABASE_URL}/storage/v1/object/public/exam-images/${encodeURIComponent(f.name)}`;
-        return `<tr>
-          <td><img src="${url}" style="height:44px; border-radius:6px; border:1px solid var(--border);" /></td>
-          <td><code>${escapeHtml(f.name)}</code></td>
-          <td>
-            <button class="btn btn-secondary btn-sm" onclick="navigator.clipboard.writeText('${f.name}'); showToast('Đã copy tên ảnh!')">Copy tên</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteFile('exam-images','${f.name}')">Xóa</button>
-          </td>
-        </tr>`;
+        return `<tr><td><img src="${url}" style="height:44px; border-radius:6px; border:1px solid var(--border);" /></td><td><code>${f.name}</code></td><td><button class="btn btn-secondary btn-sm" onclick="navigator.clipboard.writeText('${f.name}'); showToast('Đã copy tên ảnh!')">Copy tên</button> <button class="btn btn-danger btn-sm" onclick="deleteFile('exam-images','${f.name}')">Xóa</button></td></tr>`;
       }).join("");
     }
-
     async function uploadExcelFile() {
-      const input = document.getElementById("excelUploadInput");
-      const file = input.files[0];
+      const input = document.getElementById("excelUploadInput"); const file = input.files[0];
       if (!file) return alert("Vui lòng chọn file Excel (.xlsx) trước!");
       const safeName = sanitizeFilename(file.name);
       const { error } = await sb.storage.from("exam-library").upload(safeName, file, { upsert: true });
       if (error) return alert("Lỗi tải lên: " + error.message);
-      input.value = "";
-      showToast("✅ Đã tải file đề thi: " + safeName);
-      await loadLibrary();
-      renderConfigsGrid();
+      input.value = ""; showToast("✅ Đã tải file đề thi: " + safeName); await loadLibrary(); renderConfigsGrid();
     }
-
     async function uploadImageFiles() {
       const input = document.getElementById("imageUploadInput");
       if (!input.files.length) return alert("Vui lòng chọn ảnh trước!");
-      for (const file of input.files) {
-        const safeName = sanitizeFilename(file.name);
-        await sb.storage.from("exam-images").upload(safeName, file, { upsert: true });
-      }
-      input.value = "";
-      showToast("✅ Đã tải ảnh lên thư viện!");
-      await loadLibrary();
+      for (const file of input.files) await sb.storage.from("exam-images").upload(sanitizeFilename(file.name), file, { upsert: true });
+      input.value = ""; showToast("✅ Đã tải ảnh lên thư viện!"); await loadLibrary();
     }
-
     async function deleteFile(bucket, fileName) {
       if (!confirm(`Xóa file "${fileName}"?`)) return;
       const { error } = await sb.storage.from(bucket).remove([fileName]);
       if (error) return alert("Lỗi xóa file: " + error.message);
-      showToast("Đã xóa " + fileName);
-      await loadLibrary();
-      renderConfigsGrid();
+      showToast("Đã xóa " + fileName); await loadLibrary(); renderConfigsGrid();
     }
 
     async function loadConfigs() {
@@ -352,71 +249,30 @@
       configsData = (data || []).sort((a, b) => (order[a.level_key] || 9) - (order[b.level_key] || 9));
       renderConfigsGrid();
     }
-
     function renderConfigsGrid() {
       const grid = document.getElementById("configs-grid");
       grid.innerHTML = configsData.map(cfg => {
-        const optionsHtml = `<option value="">-- Chưa chọn file đề --</option>` +
-          excelFiles.map(f => `<option value="${escapeHtml(f.name)}" ${cfg.excel_file === f.name ? "selected" : ""}>${escapeHtml(f.name)}</option>`).join("");
-        return `
-          <div class="config-card">
-            <h3 style="margin-bottom:14px; color:var(--primary);">${escapeHtml(cfg.level_name)}</h3>
-            <div class="form-group">
-              <label>File Excel đề thi áp dụng</label>
-              <select id="file_${cfg.level_key}">${optionsHtml}</select>
-            </div>
-            <div class="form-group">
-              <label>Số câu rút ngẫu nhiên (0 = lấy hết)</label>
-              <input type="number" min="0" id="num_${cfg.level_key}" value="${cfg.num_questions || 0}" />
-            </div>
-            <div class="form-group" style="background:#fff; padding:10px 12px; border-radius:8px; border:1px solid var(--border);">
-              <label style="margin-bottom:6px;">Cơ cấu loại câu hỏi</label>
-              <div style="display:flex; gap:16px; flex-wrap:wrap; margin-bottom:4px;">
-                <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:500; margin:0;">
-                  <input type="checkbox" id="mc_${cfg.level_key}" ${cfg.include_mc ? "checked" : ""} />
-                  Trắc nghiệm
-                </label>
-                <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:500; margin:0;">
-                  <input type="checkbox" id="essay_${cfg.level_key}" ${cfg.include_essay ? "checked" : ""} />
-                  Tự luận
-                </label>
-              </div>
-              <div style="font-size:11.5px; color:var(--muted); line-height:1.4;">
-                Tick 1 loại: chỉ lấy loại đó • Tick cả 2: Trắc nghiệm trên, Tự luận dưới • Bỏ trống cả 2: trộn lẫn (mix).
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Thời gian làm bài (phút — đếm ngược & tự nộp)</label>
-              <input type="number" min="1" id="dur_${cfg.level_key}" value="${cfg.duration_minutes || 15}" />
-            </div>
-            <div class="form-group">
-              <label>Mã PIN vào thi (để trống = không cần PIN)</label>
-              <input type="text" id="pin_${cfg.level_key}" value="${escapeHtml(cfg.access_pin || "")}" placeholder="Ví dụ: 2026" />
-            </div>
-            <div class="form-group">
-              <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                <input type="checkbox" id="active_${cfg.level_key}" ${cfg.is_active ? "checked" : ""} />
-                Đang mở cho thí sinh vào thi
-              </label>
-              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:6px;">
-                <input type="checkbox" id="exp_${cfg.level_key}" ${cfg.show_explanation !== false ? "checked" : ""} />
-                Hiện đáp án & giải thích sau khi nộp
-              </label>
-            </div>
-            <button class="btn" style="width:100%; margin-bottom:8px;" onclick="saveConfig('${cfg.level_key}')">Lưu cấu hình ${escapeHtml(cfg.level_name)}</button>
-            <button class="btn btn-outline" style="width:100%;" id="btn_off_${cfg.level_key}" onclick="exportOfflineExam('${cfg.level_key}', '${cfg.level_name}')">📦 Xuất file thi Offline (.html)</button>
+        const optionsHtml = `<option value="">-- Chưa chọn file đề --</option>` + excelFiles.map(f => `<option value="${f.name}" ${cfg.excel_file === f.name ? "selected" : ""}>${f.name}</option>`).join("");
+        return `<div class="config-card">
+          <h3 style="margin-bottom:14px; color:var(--primary);">${cfg.level_name}</h3>
+          <div class="form-group"><label>File Excel đề thi áp dụng</label><select id="file_${cfg.level_key}">${optionsHtml}</select></div>
+          <div class="form-group"><label>Số câu rút ngẫu nhiên (0 = lấy hết)</label><input type="number" min="0" id="num_${cfg.level_key}" value="${cfg.num_questions || 0}" /></div>
+          <div class="form-group"><label>Thời gian làm bài (phút)</label><input type="number" min="1" id="dur_${cfg.level_key}" value="${cfg.duration_minutes || 15}" /></div>
+          <div class="form-group"><label>Mã PIN vào thi (để trống = không cần PIN)</label><input type="text" id="pin_${cfg.level_key}" value="${cfg.access_pin || ""}" placeholder="Ví dụ: 2026" /></div>
+          <div class="form-group">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="active_${cfg.level_key}" ${cfg.is_active ? "checked" : ""} /> Đang mở cho thí sinh vào thi</label>
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:6px;"><input type="checkbox" id="exp_${cfg.level_key}" ${cfg.show_explanation !== false ? "checked" : ""} /> Hiện đáp án & giải thích sau khi nộp</label>
           </div>
-        `;
+          <button class="btn" style="width:100%; margin-bottom:8px;" onclick="saveConfig('${cfg.level_key}')">Lưu cấu hình ${cfg.level_name}</button>
+          <button class="btn btn-outline" style="width:100%;" id="btn_off_${cfg.level_key}" onclick="exportOfflineExam('${cfg.level_key}', '${cfg.level_name}')">📦 Xuất file thi Offline (.html)</button>
+        </div>`;
       }).join("");
     }
-
     async function saveConfig(levelKey) {
       const payload = {
         excel_file: document.getElementById("file_" + levelKey).value,
         num_questions: parseInt(document.getElementById("num_" + levelKey).value || "0", 10),
-        include_mc: document.getElementById("mc_" + levelKey).checked,
-        include_essay: document.getElementById("essay_" + levelKey).checked,
-        duration_minutes: Math.max(1, parseInt(document.getElementById("dur_" + levelKey).value || "15", 10)),
+        duration_minutes: parseInt(document.getElementById("dur_" + levelKey).value || "15", 10),
         access_pin: document.getElementById("pin_" + levelKey).value.trim(),
         is_active: document.getElementById("active_" + levelKey).checked,
         show_explanation: document.getElementById("exp_" + levelKey).checked,
@@ -424,42 +280,33 @@
       };
       const { error } = await sb.from("exam_configs").update(payload).eq("level_key", levelKey);
       if (error) return alert("Lỗi lưu cấu hình: " + error.message);
-      showToast("✅ Đã lưu cấu hình thành công!");
-      await loadConfigs();
+      showToast("✅ Đã lưu cấu hình thành công!"); await loadConfigs();
     }
 
-    // ====== ĐÓNG GÓI & XUẤT FILE THI OFFLINE (.HTML) ĐỘC LẬP ======
+    function normalizeType(raw) {
+      const t = String(raw || "MC").trim().toUpperCase();
+      if (["ESSAY", "TULUAN", "TU_LUAN", "FILE"].includes(t)) return "ESSAY";
+      if (["MR", "MULTIPLE_RESPONSE", "CHECKBOX", "MULTI"].includes(t)) return "MR";
+      if (["TF", "TRUE_FALSE", "DUNG_SAI", "DS"].includes(t)) return "TF";
+      if (["MATCH", "MATCHING", "GHEP_NOI"].includes(t)) return "MATCH";
+      if (["SHORT", "FILL", "DIEN_KHUYET", "TRA_LOI_NGAN"].includes(t)) return "SHORT";
+      if (["ORDER", "ORDERING", "RANKING", "SAP_XEP"].includes(t)) return "ORDER";
+      return "MC";
+    }
+    function parseAnswerLetters(str) { return String(str || "").toUpperCase().split(/[,;\s]+/).map(s => s.trim()).filter(s => LETTERS.includes(s)); }
+    function parseMatchAnswer(str) {
+      const map = {};
+      String(str || "").split(/[,;\n]+/).forEach(p => { const m = p.trim().match(/^(\d+)\s*[-:=>]\s*([A-D])$/i); if (m) map[m[1]] = m[2].toUpperCase(); });
+      return map;
+    }
+    function parseOrderAnswer(str) { return String(str || "").toUpperCase().split(/\s*(?:->|→|>|,|;|-)\s*/).map(s => s.trim()).filter(s => LETTERS.includes(s)); }
+
     async function urlToBase64(url) {
       try {
-        const res = await fetch(url);
-        if (!res.ok) return "";
+        const res = await fetch(url); if (!res.ok) return "";
         const blob = await res.blob();
-        return await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onloadend = () => resolve(reader.result || "");
-          reader.onerror = () => resolve("");
-          reader.readAsDataURL(blob);
-        });
-      } catch (e) {
-        return "";
-      }
-    }
-
-    async function collectInlineImages(texts, imageMap) {
-      const regex = /\[H[IÌÍỈĨỊ]NH\s*:\s*([^\]]+)\]/gi;
-      for (const t of texts) {
-        const raw = String(t || "");
-        let m;
-        while ((m = regex.exec(raw)) !== null) {
-          const fname = m[1].trim();
-          if (fname && !imageMap[fname]) {
-            const imgUrl = (fname.startsWith("http://") || fname.startsWith("https://"))
-              ? fname
-              : `${SUPABASE_URL}/storage/v1/object/public/exam-images/${encodeURIComponent(fname)}`;
-            imageMap[fname] = await urlToBase64(imgUrl);
-          }
-        }
-      }
+        return await new Promise(resolve => { const rd = new FileReader(); rd.onloadend = () => resolve(rd.result || ""); rd.onerror = () => resolve(""); rd.readAsDataURL(blob); });
+      } catch (e) { return ""; }
     }
 
     async function parseExcelForOffline(arrayBuffer) {
@@ -467,218 +314,127 @@
       const sheetName = wb.SheetNames.includes("De_Thi") ? "De_Thi" : wb.SheetNames[0];
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "" });
       const parsed = [];
-      const imageMap = {};
 
       for (const r of rows) {
         const qText = String(r.Cau_Hoi || r.cau_hoi || "").trim();
         if (!qText) continue;
-        const rawType = String(r.Loai_Cau || r.loai_cau || "MC").trim().toUpperCase();
-        const isDraw = rawType === "DRAW" || rawType === "VE" || rawType === "VẼ" || rawType === "CANVAS";
-        const isEssay = rawType === "ESSAY" || rawType === "TULUAN" || rawType === "TU_LUAN" || rawType === "FILE";
+        const type = normalizeType(r.Loai_Cau || r.loai_cau || "MC");
         const imgVal = String(r.Hinh_Anh || r.hinh_anh || "").trim();
         const explanation = String(r.Giai_Thich || r.giai_thich || "").trim();
+        const rawAns = String(r.Dap_An_Dung || r.dap_an_dung || "").trim();
+        const rawOpts = [
+          { letter: "A", text: String(r.A ?? "").trim() },
+          { letter: "B", text: String(r.B ?? "").trim() },
+          { letter: "C", text: String(r.C ?? "").trim() },
+          { letter: "D", text: String(r.D ?? "").trim() }
+        ].filter(o => o.text !== "");
 
         let embeddedImg = "";
         if (imgVal) {
-          const imgUrl = (imgVal.startsWith("http://") || imgVal.startsWith("https://"))
-            ? imgVal
-            : `${SUPABASE_URL}/storage/v1/object/public/exam-images/${encodeURIComponent(imgVal)}`;
+          const imgUrl = (imgVal.startsWith("http://") || imgVal.startsWith("https://")) ? imgVal : `${SUPABASE_URL}/storage/v1/object/public/exam-images/${encodeURIComponent(imgVal)}`;
           embeddedImg = await urlToBase64(imgUrl);
         }
 
-        if (isDraw) {
-          await collectInlineImages([explanation], imageMap);
-          parsed.push({ type: "DRAW", question: qText, image: embeddedImg, explanation });
-        } else if (isEssay) {
-          await collectInlineImages([explanation], imageMap);
+        if (type === "ESSAY") {
           const allowUploadRaw = String(r.Cho_Phep_Upload || r.cho_phep_upload || "Co").trim().toLowerCase();
-          const allowUpload = !["khong", "no", "false", "0"].includes(allowUploadRaw);
-          parsed.push({ type: "ESSAY", question: qText, image: embeddedImg, allowUpload, explanation });
+          parsed.push({ type: "ESSAY", question: qText, image: embeddedImg, allowUpload: !["khong", "no", "false", "0"].includes(allowUploadRaw), explanation });
+        } else if (type === "SHORT") {
+          if (!rawAns) continue;
+          parsed.push({ type: "SHORT", question: qText, image: embeddedImg, correctText: rawAns, explanation });
+        } else if (type === "TF") {
+          const opts = rawOpts.length >= 2 ? rawOpts.slice(0, 2) : [{ letter: "A", text: "Đúng (True)" }, { letter: "B", text: "Sai (False)" }];
+          parsed.push({ type: "TF", question: qText, image: embeddedImg, options: opts.map(o => o.text), correct: rawAns.toUpperCase().startsWith("B") ? 1 : 0, explanation });
+        } else if (type === "MR") {
+          if (rawOpts.length < 2) continue;
+          const cl = parseAnswerLetters(rawAns);
+          parsed.push({ type: "MR", question: qText, image: embeddedImg, options: rawOpts, correctLetters: cl.length ? cl : [rawOpts[0].letter], explanation });
+        } else if (type === "MATCH") {
+          if (rawOpts.length < 2) continue;
+          const mm = parseMatchAnswer(rawAns);
+          const keys = Object.keys(mm).sort((a, b) => Number(a) - Number(b));
+          parsed.push({ type: "MATCH", question: qText, image: embeddedImg, options: rawOpts, matchKeys: keys.length ? keys : rawOpts.map((_, i) => String(i + 1)), correctMap: mm, explanation });
+        } else if (type === "ORDER") {
+          if (rawOpts.length < 2) continue;
+          const co = parseOrderAnswer(rawAns);
+          parsed.push({ type: "ORDER", question: qText, image: embeddedImg, options: rawOpts, correctOrder: co.length ? co : rawOpts.map(o => o.letter), explanation });
         } else {
-          const opts = [r.A, r.B, r.C, r.D].map(v => String(v ?? "").trim()).filter(v => v !== "");
-          if (opts.length < 2) continue;
-          await collectInlineImages([...opts, explanation], imageMap);
-          const ansLetter = String(r.Dap_An_Dung || r.dap_an_dung || "A").trim().toUpperCase();
-          const letterMap = { A: 0, B: 1, C: 2, D: 3 };
-          const correctIdx = letterMap[ansLetter] !== undefined ? letterMap[ansLetter] : 0;
-          parsed.push({ type: "MC", question: qText, image: embeddedImg, options: opts, correct: correctIdx < opts.length ? correctIdx : 0, explanation });
+          if (rawOpts.length < 2) continue;
+          const idx = rawOpts.findIndex(o => o.letter === rawAns.toUpperCase().charAt(0));
+          parsed.push({ type: "MC", question: qText, image: embeddedImg, options: rawOpts.map(o => o.text), correct: idx >= 0 ? idx : 0, explanation });
         }
       }
-      return { questions: parsed, imageMap };
+      return parsed;
     }
 
     async function exportOfflineExam(levelKey, levelName) {
       const excelFile = document.getElementById("file_" + levelKey).value;
-      if (!excelFile) {
-        return alert("Vui lòng chọn File Excel đề thi cho cấp " + levelName + " trước khi xuất Offline!");
-      }
-
-      const btn = document.getElementById("btn_off_" + levelKey);
-      const oldText = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = "Đang đóng gói đề & ảnh...";
-
+      if (!excelFile) return alert("Vui lòng chọn File Excel đề thi cho cấp " + levelName + " trước khi xuất Offline!");
+      const btn = document.getElementById("btn_off_" + levelKey); const oldText = btn.textContent;
+      btn.disabled = true; btn.textContent = "Đang đóng gói đề & ảnh...";
       try {
         const fileUrl = `${SUPABASE_URL}/storage/v1/object/public/exam-library/${encodeURIComponent(excelFile)}?t=${Date.now()}`;
-        const resp = await fetch(fileUrl);
-        if (!resp.ok) throw new Error("Không tải được file Excel từ thư viện.");
+        const resp = await fetch(fileUrl); if (!resp.ok) throw new Error("Không tải được file Excel từ thư viện.");
         const buf = await resp.arrayBuffer();
-        const { questions, imageMap } = await parseExcelForOffline(buf);
+        const questions = await parseExcelForOffline(buf);
         if (questions.length === 0) throw new Error("File Excel không có câu hỏi hợp lệ.");
-
         const pack = {
           config: {
             level_name: levelName,
             num_questions: parseInt(document.getElementById("num_" + levelKey).value || "0", 10),
-            include_mc: document.getElementById("mc_" + levelKey).checked,
-            include_essay: document.getElementById("essay_" + levelKey).checked,
-            duration_minutes: Math.max(1, parseInt(document.getElementById("dur_" + levelKey).value || "15", 10)),
+            duration_minutes: parseInt(document.getElementById("dur_" + levelKey).value || "15", 10),
             access_pin: document.getElementById("pin_" + levelKey).value.trim(),
             show_explanation: document.getElementById("exp_" + levelKey).checked
           },
-          questions: questions,
-          imageMap: imageMap
+          questions
         };
-
         const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(pack))));
         const finalHtml = OFFLINE_TEMPLATE.replace("__ENCODED_PAYLOAD__", encoded);
-
         const blob = new Blob([finalHtml], { type: "text/html;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `De_Thi_Offline_${levelKey}_${new Date().toISOString().slice(0,10)}.html`;
-        a.click();
-        URL.revokeObjectURL(url);
+        const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url;
+        a.download = `De_Thi_Offline_${levelKey}_${new Date().toISOString().slice(0,10)}.html`; a.click(); URL.revokeObjectURL(url);
         showToast(`✅ Đã xuất file thi Offline cho ${levelName} (${questions.length} câu)!`);
-      } catch (err) {
-        alert("Lỗi xuất file Offline: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = oldText;
-      }
+      } catch (err) { alert("Lỗi xuất file Offline: " + err.message); }
+      finally { btn.disabled = false; btn.textContent = oldText; }
     }
 
     async function loadResults() {
       const { data, error } = await sb.from("quiz_results").select("*").order("created_at", { ascending: false }).limit(500);
       if (error) return alert("Lỗi tải kết quả: " + error.message);
-      resultsData = data || [];
-      renderResultsTable();
+      resultsData = data || []; renderResultsTable();
     }
-
-    function getTabSwitches(r) {
-      if (typeof r.tab_switches === "number") return r.tab_switches;
-      const arr = Array.isArray(r.answers_detail) ? r.answers_detail : [];
-      const meta = arr.find(x => x && x.type === "META");
-      return meta && typeof meta.tabSwitches === "number" ? meta.tabSwitches : 0;
-    }
-
     function renderResultsTable() {
       const filter = document.getElementById("filterLevel").value;
       const rows = filter ? resultsData.filter(r => (r.exam_level || r.quiz_set) === filter) : resultsData;
       const tbody = document.getElementById("results-body");
-      if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted);">Chưa có bài nộp nào.</td></tr>`;
-        return;
-      }
+      if (rows.length === 0) { tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted);">Chưa có bài nộp nào.</td></tr>`; return; }
       tbody.innerHTML = rows.map(r => {
         const dt = new Date(r.created_at).toLocaleString("vi-VN");
         const lvl = r.exam_level || r.quiz_set || "-";
         const mins = r.time_spent_seconds ? `${Math.floor(r.time_spent_seconds/60)}p ${r.time_spent_seconds%60}s` : "-";
-        return `<tr>
-          <td>${dt}</td>
-          <td><strong>${escapeHtml(r.full_name)}</strong></td>
-          <td>${escapeHtml(r.department || "-")}</td>
-          <td><span class="badge">${escapeHtml(lvl)}</span></td>
-          <td><strong>${r.score} / ${r.total}</strong></td>
-          <td>${r.essay_count || 0} câu</td>
-          <td>${mins}</td>
-          <td>${(() => { const ts = getTabSwitches(r); return ts > 0 ? `<span class="badge" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca;">⚠️ ${ts} lần</span>` : `<span style="color:var(--muted);">0</span>`; })()}</td>
-          <td><button class="btn btn-secondary btn-sm" onclick="viewDetail(${r.id})">Xem bài</button></td>
-        </tr>`;
+        return `<tr><td>${dt}</td><td><strong>${r.full_name}</strong></td><td>${r.department || "-"}</td><td><span class="badge">${lvl}</span></td><td><strong>${r.score} / ${r.total}</strong></td><td>${r.essay_count || 0} câu</td><td>${mins}</td><td><button class="btn btn-secondary btn-sm" onclick="viewDetail(${r.id})">Xem bài</button></td></tr>`;
       }).join("");
     }
-
-    function renderAdminRichText(text) {
-      const raw = String(text || "");
-      const regex = /\[H[IÌÍỈĨỊ]NH\s*:\s*([^\]]+)\]/gi;
-      let res = "", last = 0, m;
-      while ((m = regex.exec(raw)) !== null) {
-        res += escapeHtml(raw.slice(last, m.index));
-        const fname = m[1].trim();
-        if (fname) {
-          const url = (fname.startsWith("http://") || fname.startsWith("https://"))
-            ? fname
-            : `${SUPABASE_URL}/storage/v1/object/public/exam-images/${encodeURIComponent(fname)}`;
-          res += `<br><img src="${escapeHtml(url)}" style="max-width:100%; max-height:180px; border-radius:6px; border:1px solid var(--border); margin:4px 0; display:block;" />`;
-        }
-        last = regex.lastIndex;
-      }
-      return res + escapeHtml(raw.slice(last));
-    }
-
     function viewDetail(id) {
-      const r = resultsData.find(x => x.id === id);
-      if (!r) return;
-      const tsCount = getTabSwitches(r);
-      document.getElementById("modal-title").textContent = `${r.full_name} — ${r.exam_level || r.quiz_set || ""} (${r.score}/${r.total})` + (tsCount > 0 ? ` • ⚠️ Rời tab: ${tsCount} lần` : "");
-      const details = (Array.isArray(r.answers_detail) ? r.answers_detail : []).filter(x => x && x.type !== "META");
+      const r = resultsData.find(x => x.id === id); if (!r) return;
+      document.getElementById("modal-title").textContent = `${r.full_name} — ${r.exam_level || r.quiz_set || ""} (${r.score}/${r.total})`;
+      const details = Array.isArray(r.answers_detail) ? r.answers_detail : [];
       document.getElementById("modal-content").innerHTML = details.map((d, i) => {
-        const cleanQ = escapeHtml(String(d.question || "").replace(/\[H[IÌÍỈĨỊ]NH\]/gi, " [Hình ảnh] "));
-        if (d.type === "DRAW") {
-          return `<div style="border:1px solid var(--border); border-left:4px solid #9333ea; padding:12px; border-radius:8px; margin-bottom:10px; background:#faf5ff;">
-            <div style="white-space:pre-wrap; tab-size:4;"><strong>Câu ${i + 1} (Vẽ trên hình):</strong> ${cleanQ}</div>
-            ${d.fileUrl ? `<div style="margin-top:8px;"><img src="${escapeHtml(d.fileUrl)}" style="max-width:100%; max-height:360px; border-radius:8px; border:1px solid var(--border); display:block; margin-bottom:6px;" /><a href="${escapeHtml(d.fileUrl)}" target="_blank" style="font-size:13px;">Mở ảnh bài vẽ kích thước gốc ↗</a></div>` : `<div style="margin-top:6px; color:var(--muted);"><em>(Thí sinh chưa vẽ)</em></div>`}
-          </div>`;
-        }
         if (d.type === "ESSAY") {
-          return `<div style="border:1px solid var(--border); border-left:4px solid #0284c7; padding:12px; border-radius:8px; margin-bottom:10px;">
-            <div style="white-space:pre-wrap; tab-size:4;"><strong>Câu ${i + 1} (Tự luận):</strong> ${cleanQ}</div>
-            <div style="margin-top:6px; white-space:pre-wrap; tab-size:4;"><strong>Trả lời:</strong> ${escapeHtml(d.essayText || "(Bỏ trống)")}</div>
-            ${d.fileUrl ? `<div style="margin-top:6px;"><strong>File đính kèm:</strong> <a href="${escapeHtml(d.fileUrl)}" target="_blank">${escapeHtml(d.fileName || "Tải file bài làm")}</a></div>` : ""}
-          </div>`;
+          return `<div style="border:1px solid var(--border); border-left:4px solid #0284c7; padding:12px; border-radius:8px; margin-bottom:10px;"><div><strong>Câu ${i + 1} (Tự luận):</strong> ${d.question}</div><div style="margin-top:6px; white-space:pre-line;"><strong>Trả lời:</strong> ${d.essayText || "(Bỏ trống)"}</div>${d.fileUrl ? `<div style="margin-top:6px;"><strong>File đính kèm:</strong> <a href="${d.fileUrl}" target="_blank">${d.fileName || "Tải file bài làm"}</a></div>` : ""}</div>`;
         }
-        return `<div style="border:1px solid var(--border); border-left:4px solid ${d.isCorrect ? "#16a34a" : "#dc2626"}; padding:12px; border-radius:8px; margin-bottom:10px;">
-          <div style="white-space:pre-wrap; tab-size:4;"><strong>Câu ${i + 1}:</strong> ${cleanQ}</div>
-          <div style="margin-top:4px; font-size:13px;">Chọn: <strong>${renderAdminRichText(d.chosen)}</strong> ${d.isCorrect ? "✅" : `❌ (Đúng: ${renderAdminRichText(d.correctAnswer)})`}</div>
-        </div>`;
+        return `<div style="border:1px solid var(--border); border-left:4px solid ${d.isCorrect ? "#16a34a" : "#dc2626"}; padding:12px; border-radius:8px; margin-bottom:10px;"><div><strong>Câu ${i + 1} [${d.type || "MC"}]:</strong> ${d.question}</div><div style="margin-top:4px; font-size:13px;">Trả lời: <strong>${d.chosen}</strong> ${d.isCorrect ? "✅" : `❌ (Đúng: ${d.correctAnswer})`}</div></div>`;
       }).join("");
       document.getElementById("detail-modal").classList.remove("hidden");
     }
-
-    function closeModal() {
-      document.getElementById("detail-modal").classList.add("hidden");
-    }
-
+    function closeModal() { document.getElementById("detail-modal").classList.add("hidden"); }
     function exportResultsCSV() {
       const filter = document.getElementById("filterLevel").value;
       const rows = filter ? resultsData.filter(r => (r.exam_level || r.quiz_set) === filter) : resultsData;
-      const headers = ["Thoi_Gian", "Ho_Ten", "Bo_Phan", "Cap_Do", "File_De", "Diem_TN", "Tong_TN", "So_Cau_Tu_Luan", "Thoi_Gian_Giay", "So_Lan_Roi_Tab"];
-      const csvLines = [headers.join(",")];
-      rows.forEach(r => {
-        const vals = [
-          new Date(r.created_at).toLocaleString("vi-VN"),
-          r.full_name,
-          r.department || "",
-          r.exam_level || r.quiz_set || "",
-          r.exam_file || "",
-          r.score,
-          r.total,
-          r.essay_count || 0,
-          r.time_spent_seconds || 0,
-          getTabSwitches(r)
-        ].map(v => `"${String(v).replace(/"/g, '""')}"`);
-        csvLines.push(vals.join(","));
-      });
+      const csvLines = [["Thoi_Gian","Ho_Ten","Bo_Phan","Cap_Do","File_De","Diem_TN","Tong_TN","So_Cau_Tu_Luan","Thoi_Gian_Giay"].join(",")];
+      rows.forEach(r => csvLines.push([new Date(r.created_at).toLocaleString("vi-VN"), r.full_name, r.department || "", r.exam_level || r.quiz_set || "", r.exam_file || "", r.score, r.total, r.essay_count || 0, r.time_spent_seconds || 0].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")));
       const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `KetQua_Thi_${new Date().toISOString().slice(0,10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
+      const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `KetQua_Thi_${new Date().toISOString().slice(0,10)}.csv`; a.click(); URL.revokeObjectURL(url);
     }
-
     checkSession();
   </script>
 </body>
